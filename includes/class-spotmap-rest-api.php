@@ -446,7 +446,8 @@ class Spotmap_Rest_Api
         $result = [];
         foreach ($counts as $feed_name => $data) {
             $result[] = [
-                'feed_name'   => $feed_name,
+                // PHP casts numeric array keys to int; the admin UI expects a string.
+                'feed_name'   => (string) $feed_name,
                 'point_count' => $data['count'],
                 'first_point' => $data['first_point'],
                 'last_point'  => $data['last_point'],

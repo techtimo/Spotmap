@@ -141,6 +141,27 @@ class SpotmapRenderingTest extends WP_UnitTestCase
         $this->assertSame($sc['styles'], $block['styles']);
     }
 
+    public function test_shortcode_accepts_legacy_color_attribute(): void
+    {
+        $legacy = $this->extract_options(do_shortcode('[spotmap feeds="f1" color="red"]'));
+        $both   = $this->extract_options(do_shortcode('[spotmap feeds="f1" color="red" colors="green"]'));
+
+        $this->assertSame('red', $legacy['styles']['f1']['color']);
+        $this->assertSame('green', $both['styles']['f1']['color']);
+    }
+
+    public function test_shortcode_passes_gpx_names_to_the_engine(): void
+    {
+        $options = $this->extract_options(do_shortcode(
+            '[spotmap gpx-url="a.gpx,b.gpx" gpx-name="Thailand,Australien" gpx-color="red,green"]'
+        ));
+
+        $this->assertSame([
+            ['name' => 'Thailand', 'url' => 'a.gpx', 'color' => 'red'],
+            ['name' => 'Australien', 'url' => 'b.gpx', 'color' => 'green'],
+        ], $options['gpx']);
+    }
+
     public function test_mapcenter_option_matches(): void
     {
         $sc    = $this->extract_options(do_shortcode('[spotmap mapcenter="auto" feeds="f1"]'));

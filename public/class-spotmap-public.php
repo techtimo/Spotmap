@@ -277,6 +277,11 @@ class Spotmap_Public{
             $atts = [];
         }
 
+        // `color` was renamed to `colors` in 1.0.0; keep old shortcodes working.
+        if (isset($atts['color']) && ! isset($atts['colors'])) {
+            $atts['colors'] = $atts['color'];
+        }
+
         // Update $atts to apply defaults to supported named attributes
 		// unknown attributes and bare flags are discarded.
         $a = shortcode_atts(

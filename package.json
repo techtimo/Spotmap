@@ -1,6 +1,6 @@
 {
     "name": "spotmap",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "[![WordPress Plugin: Version](https://img.shields.io/wordpress/plugin/v/spotmap?color=green&logo=wordpress) ![WordPress Plugin: Tested WP Version](https://img.shields.io/wordpress/plugin/tested/spotmap?color=green&logo=wordpress)](https://wordpress.org/plugins/spotmap/)",
     "author": "Timo Giese",
     "license": "GPL-2.0-or-later",
@@ -47,7 +47,7 @@
         "@wordpress/api-fetch": "^7.51.0",
         "@wordpress/components": "^33.1.0",
         "@wordpress/data": "*",
-        "@wordpress/env": "^10.39.0",
+        "@wordpress/env": "^12.4.1",
         "@wordpress/i18n": "^6.23.0",
         "@wordpress/icons": "^15.3.0",
         "@wordpress/scripts": "^37.2.0",
@@ -85,21 +85,5 @@
         "version:bump": "node scripts/bump-version.js",
         "plugin-zip": "npm run build && node scripts/create-plugin-zip.js",
         "composer": "wp-env run cli --env-cwd=wp-content/plugins/Spotmap -- composer"
-    },
-    "overrides": {
-        "serialize-javascript": "^7.0.3",
-        "minimatch": "^9.0.7",
-        "eslint-plugin-jsx-a11y": {
-            "minimatch": "^3.1.2"
-        },
-        "glob": "^10.5.0",
-        "phin": "^3.7.1",
-        "babel-plugin-istanbul": "^8.0.0",
-        "@wordpress/stylelint-config": {
-            "@wordpress/theme": "^5.0.0"
-        },
-        "@wordpress/theme-build-tools": {
-            "@wordpress/theme": "^5.0.0"
-        }
     }
 }
