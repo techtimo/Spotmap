@@ -116,8 +116,6 @@ Yes. Spotmap supports rich time filtering including relative ranges like "last 1
 
 Yes. Upload geotagged photos to your WordPress media library. Spotmap reads the GPS EXIF data and shows them on the map under the feed name `media`.
 
-Click a photo thumbnail (or a post's featured image) to open the fullscreen gallery. Use the arrows or keyboard left/right keys on desktop, or swipe left/right on mobile. The gallery cycles through all photos in visible feeds on that map, ordered by date, including photos outside the current map viewport. Close with the close button, Escape, or a click on the background.
-
 ### Can I pin WordPress posts and pages to a map?
 
 Yes. Open any post or page in the block editor and expand the **Post Location** panel in the sidebar. Enter a latitude and longitude to pin that post to the map. When a Spotmap block is configured to show the `posts` feed, all location-tagged posts appear as markers. Clicking a marker opens the article, making it easy to build location-based content archives — travel diaries, trip reports, photo essays, and more.
