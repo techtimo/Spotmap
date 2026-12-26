@@ -46,12 +46,7 @@ describe( 'ImageViewer', () => {
             this.open = false;
             this.dispatchEvent( new Event( 'close' ) );
         } );
-        viewer = new ImageViewer( () =>
-            [ photo, post ].flatMap( ( point ) => {
-                const image = getGalleryImage( point );
-                return image ? [ image ] : [];
-            } )
-        );
+        viewer = new ImageViewer( () => [ photo, post ] );
     } );
 
     afterEach( () => {
@@ -146,8 +141,7 @@ describe( 'ImageViewer', () => {
 
     it( 'hides navigation for a single image and falls back to the thumbnail', () => {
         const point = { ...photo, image_full_url: undefined };
-        const image = getGalleryImage( point )!;
-        viewer = new ImageViewer( () => [ image ] );
+        viewer = new ImageViewer( () => [ point ] );
         viewer.open( point );
         expect( currentImage().getAttribute( 'src' ) ).toBe( '/thumbnail.jpg' );
         expect( button( 'Next image' ).hidden ).toBe( true );

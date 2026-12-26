@@ -29,10 +29,12 @@ export class ImageViewer {
     private dialog: HTMLDialogElement | null = null;
     private previousOverflow = '';
 
-    constructor( private readonly getImages: () => GalleryImage[] ) {}
+    constructor( private readonly getPoints: () => SpotPoint[] ) {}
 
     open( point: SpotPoint ): void {
-        const images = this.getImages();
+        const images = this.getPoints()
+            .map( getGalleryImage )
+            .filter( ( image ) => image !== undefined );
         let index = images.findIndex( ( image ) => image.point === point );
         if ( index < 0 ) {
             throw new Error(
@@ -45,9 +47,8 @@ export class ImageViewer {
         const opener = dialog.ownerDocument.activeElement;
         dialog.className = 'spotmap-image-viewer';
         dialog.setAttribute( 'aria-label', 'Map photo gallery' );
-        const image = document.createElement( 'img' );
-        image.className = 'spotmap-image-viewer-photo';
-        image.draggable = false;
+        // Placeholder; render() swaps in a new element for each slide.
+        let photo = document.createElement( 'img' );
         const status = document.createElement( 'p' );
         status.className = 'spotmap-image-viewer-status';
         status.setAttribute( 'role', 'status' );
@@ -77,7 +78,7 @@ export class ImageViewer {
             }`;
             // A new element prevents a late load/error from a previous slide.
             const nextImage = document.createElement( 'img' );
-            nextImage.className = image.className;
+            nextImage.className = 'spotmap-image-viewer-photo';
             nextImage.alt = current.caption;
             nextImage.hidden = true;
             nextImage.draggable = false;
@@ -93,9 +94,8 @@ export class ImageViewer {
                         'This image could not be loaded. Try another photo.';
                 }
             } );
-            dialog
-                .querySelector( '.spotmap-image-viewer-photo' )
-                ?.replaceWith( nextImage );
+            photo.replaceWith( nextImage );
+            photo = nextImage;
             nextImage.src = current.url;
         };
         const move = ( direction: number ) => {
@@ -121,7 +121,7 @@ export class ImageViewer {
             () => move( 1 )
         );
         previous.hidden = next.hidden = images.length < 2;
-        dialog.append( image, status, caption, close, previous, next );
+        dialog.append( photo, status, caption, close, previous, next );
         dialog.addEventListener( 'keydown', ( event ) => {
             if ( event.key === 'ArrowLeft' || event.key === 'ArrowRight' ) {
                 event.preventDefault();

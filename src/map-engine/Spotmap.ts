@@ -469,13 +469,17 @@ export class Spotmap {
                             this.options.mapcenter === 'gpx' ? 'gpx' : 'all'
                         );
                     }
-                    const statsHtml = buildGpxStatsHtml(
-                        track as unknown as GpxTrackStats
-                    );
-                    const fullHtml =
-                        `<b>${ entry.name }</b>${ downloadLink }` + statsHtml;
+                    // Built on first open: the elevation chart walks every
+                    // track point, which is too costly during map startup.
+                    let html: string | undefined;
+                    const getHtml = () =>
+                        ( html ??=
+                            `<b>${ entry.name }</b>${ downloadLink }` +
+                            buildGpxStatsHtml(
+                                track as unknown as GpxTrackStats
+                            ) );
                     for ( const line of lines ) {
-                        line.setPopupContent( fullHtml );
+                        line.getPopup()?.setContent( getHtml );
                     }
                 } )
                 .on( 'addline', ( e: L.LeafletEvent ) => {
@@ -530,12 +534,8 @@ export class Spotmap {
         feed.lastPointMarker = L.marker( [ lp.latitude, lp.longitude ], {
             icon,
             zIndexOffset: Z_INDEX_LAST_POINT,
-        } )
-            .bindPopup(
-                MarkerManager.getPopupHtml( lp, this.options.feeds.length )
-            )
-            .addTo( feed.featureGroup );
-        this.markerManager.bindImageViewer( feed.lastPointMarker, lp );
+        } ).addTo( feed.featureGroup );
+        this.markerManager.bindPointPopup( feed.lastPointMarker, lp );
     }
 
     private addLastPointMarkers(): void {
@@ -718,17 +718,21 @@ function buildElevationProfileSvg( track: GpxTrackStats ): string {
     const height = 70;
     const pad = { l: 34, r: 4, t: 4, b: 14 };
     const maxDist = data[ data.length - 1 ][ 0 ];
-    const elevs = data.map( ( p ) => p[ 1 ] );
-    const minE = Math.min( ...elevs );
-    const maxE = Math.max( ...elevs );
+    let minE = Infinity;
+    let maxE = -Infinity;
+    for ( const [ , elevation ] of data ) {
+        minE = Math.min( minE, elevation );
+        maxE = Math.max( maxE, elevation );
+    }
     if ( maxDist <= 0 || maxE === minE ) {
         return '';
     }
     const plotW = width - pad.l - pad.r;
     const plotH = height - pad.t - pad.b;
+    const baseY = pad.t + plotH;
     const x = ( d: number ) => pad.l + ( d / maxDist ) * plotW;
     const y = ( e: number ) =>
-        pad.t + plotH - ( ( e - minE ) / ( maxE - minE ) ) * plotH;
+        baseY - ( ( e - minE ) / ( maxE - minE ) ) * plotH;
 
     const line = data
         .map(
@@ -736,9 +740,9 @@ function buildElevationProfileSvg( track: GpxTrackStats ): string {
                 `${ x( p[ 0 ] ).toFixed( 1 ) },${ y( p[ 1 ] ).toFixed( 1 ) }`
         )
         .join( ' ' );
-    const area = `${ x( 0 ).toFixed( 1 ) },${ pad.t + plotH } ${ line } ${ x(
-        maxDist
-    ).toFixed( 1 ) },${ pad.t + plotH }`;
+    const area = `${ pad.l },${ baseY } ${ line } ${
+        width - pad.r
+    },${ baseY }`;
     const label = ( tx: number, ty: number, anchor: string, text: string ) =>
         `<text x="${ tx }" y="${ ty }" text-anchor="${ anchor }" font-size="9" fill="#666">${ text }</text>`;
 
@@ -747,7 +751,7 @@ function buildElevationProfileSvg( track: GpxTrackStats ): string {
         `<polygon points="${ area }" fill="rgba(100,100,100,0.2)"/>` +
         `<polyline points="${ line }" fill="none" stroke="#555" stroke-width="1.5"/>` +
         label( pad.l - 3, pad.t + 8, 'end', `${ Math.round( maxE ) } m` ) +
-        label( pad.l - 3, pad.t + plotH, 'end', `${ Math.round( minE ) } m` ) +
+        label( pad.l - 3, baseY, 'end', `${ Math.round( minE ) } m` ) +
         label( pad.l, height - 3, 'start', '0' ) +
         label(
             width - pad.r,

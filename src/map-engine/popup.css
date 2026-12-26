@@ -41,7 +41,7 @@ dialog.spotmap-image-viewer {
     margin: 0;
     padding: 64px 72px 80px;
     border: 0;
-    background: rgb( 0 0 0 / 96% );
+    background: #000;
     color: #fff;
     overflow: hidden;
 }

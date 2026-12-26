@@ -58,12 +58,11 @@ jobs:
           flags: js
 
       - name: Build
-        if: github.event_name != 'pull_request'
         run: npm run build
 
-      - name: Build and package plugin
+      - name: Package plugin
         if: github.event_name == 'pull_request'
-        run: npm run plugin-zip
+        run: node scripts/create-plugin-zip.js
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v6

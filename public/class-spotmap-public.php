@@ -34,38 +34,20 @@ class Spotmap_Public{
 			return [];
 		}
 
-		$number_of_tracks = count( $gpx_urls );
-		$count_present_numbers = count( $gpx_colors );
+        // With fewer names than tracks, every track gets the first name.
+        $has_all_names = count( $gpx_names ) >= count( $gpx_urls );
+        $num_colors    = count( $gpx_colors );
 
-		// Fill in missing colors by cycling through available colors.
-		if ( $count_present_numbers < $number_of_tracks ) {
-			$fillup_array = [];
-			for ( $i = $count_present_numbers; $i < $number_of_tracks; $i++ ) {
-				$value = $gpx_colors[ $i % $count_present_numbers ];
-				$gpx_colors = array_merge( $gpx_colors, [ $value ] );
-			}
-		}
+        $gpx = [];
+        foreach ( array_values( $gpx_urls ) as $i => $url ) {
+            $gpx[] = [
+                'name'  => $has_all_names ? $gpx_names[ $i ] : ( $gpx_names[0] ?? 'GPX' ),
+                'url'   => $url,
+                'color' => $gpx_colors[ $i % $num_colors ],
+            ];
+        }
 
-		// Fill in missing names with default "GPX".
-		if ( empty( $gpx_names ) ) {
-			$gpx_names[0] = 'GPX';
-		}
-		if ( count( $gpx_names ) < $number_of_tracks ) {
-			$gpx_names = array_fill( 0, $number_of_tracks, $gpx_names[0] );
-		}
-
-		// Build GPX track array.
-		$gpx = [];
-		foreach ( $gpx_urls as $key => $url ) {
-			$name = $gpx_names[ $key ];
-			$gpx[] = [
-				'name'  => $name,
-				'url'   => $url,
-				'color' => $gpx_colors[ $key ],
-			];
-		}
-
-		return $gpx;
+        return $gpx;
 	}
 
 	private function should_enqueue(): bool {
@@ -287,7 +269,7 @@ class Spotmap_Public{
      * @param array|string $atts Shortcode attributes; WordPress uses '' when omitted.
      * @param array $defaults Plugin settings.
      * @param array $feed_names Available feed names.
-     * @return array Supported attributes, preserving existing scalar types and list keys.
+     * @return array Supported attributes, with list attributes as arrays.
      */
     public function normalize_spotmap_attributes($atts, array $defaults, array $feed_names): array
     {
@@ -330,26 +312,18 @@ class Spotmap_Public{
 		// shortcode_atts() discards them, so apply them explicitly to $a.
         foreach (['auto-reload', 'debug', 'last-point'] as $value) {
             if (in_array($value, $atts)) {
-                if (array_key_exists($value, $atts) && !empty($atts[$value])) {
-                    $a[$value] = $atts[$value];
-                } else {
-                    $a[$value] = true;
-                }
+                $a[$value] = ($atts[$value] ?? null) ?: true;
             }
         }
 
-        // Split comma-separated lists and remove empty entries, preserving keys.
+        // Split comma-separated lists and remove empty entries ("0" is kept).
         // Already-array values are left unchanged.
         foreach (['feeds', 'splitlines', 'colors', 'gpx-name', 'gpx-url', 'gpx-color', 'maps', 'map-overlays'] as $value) {
             if (!is_array($a[$value])) {
-                $a[$value] = explode(',', $a[$value]);
-                foreach ($a[$value] as $key => &$data) {
-                    $data = trim($data);
-                    if ($data === '') {
-                        unset($a[$value][$key]);
-                    }
-                }
-                $a[$value] = array_values($a[$value]); // re-index after unset
+                $a[$value] = array_values(array_filter(
+                    array_map('trim', explode(',', $a[$value])),
+                    fn($item) => $item !== ''
+                ));
             }
         }
 
@@ -366,21 +340,15 @@ class Spotmap_Public{
 		// valid inputs for feeds?
 		$styles = [];
 		if(!empty($a['feeds'])){
-			$number_of_feeds = count($a['feeds']);
-			$count_present_numbers = count($a['splitlines']);
-			if($count_present_numbers < $number_of_feeds && !empty($a['splitlines'])){
-				$fillup_array = array_fill($count_present_numbers, $number_of_feeds - $count_present_numbers, $a['splitlines'][0]);
-				$a['splitlines'] = array_merge($a['splitlines'],$fillup_array);
-			}
-			if(count($a['colors']) < $number_of_feeds && !empty($a['colors'])){
-				$a['colors'] = array_fill(0,$number_of_feeds, $a['colors'][0]);
-			}
-			foreach ($a['feeds'] as $key => $value) {
-				$styles[$value] = [
-					'color'=>$a['colors'][$key] ?? 'blue',
-					'splitLines' => $a['splitlines'][$key] ?? '12',
-					];
-			}
+            // With fewer colors than feeds, every feed gets the first color;
+            // missing splitlines fall back to the first value.
+            $has_all_colors = count($a['colors']) >= count($a['feeds']);
+            foreach ($a['feeds'] as $key => $value) {
+                $styles[$value] = [
+                    'color' => $a['colors'][$has_all_colors ? $key : 0] ?? 'blue',
+                    'splitLines' => $a['splitlines'][$key] ?? $a['splitlines'][0] ?? '12',
+                ];
+            }
 		}
 
 		// If last-point is set, mark it on every feed style so the engine highlights
@@ -394,9 +362,9 @@ class Spotmap_Public{
 
 		// valid inputs for gpx tracks?
 		$gpx = $this->parse_gpx_tracks(
-			$a['gpx-url'] ?? [],
-			$a['gpx-name'] ?? [],
-			$a['gpx-color'] ?? []
+			$a['gpx-url'],
+			$a['gpx-name'],
+			$a['gpx-color']
 		);
 		// If a single date is given, expand it to a full-day dateRange so the engine
 		// receives only dateRange (matching the block renderer).
