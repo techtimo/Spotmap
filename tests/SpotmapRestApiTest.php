@@ -585,6 +585,30 @@ class SpotmapRestApiTest extends WP_UnitTestCase
         $this->assertSame(200, $response->get_status());
     }
 
+    /**
+     * Numeric feed names must reach the admin UI as strings, otherwise sorting
+     * the feed list crashes the settings page.
+     */
+    public function test_get_db_feeds_returns_numeric_names_as_strings(): void
+    {
+        global $wpdb;
+        foreach ([ '0', '2024' ] as $name) {
+            $wpdb->insert($wpdb->prefix . 'spotmap_points', [
+                'type'      => 'OK',
+                'time'      => 1700000000,
+                'latitude'  => 1.0,
+                'longitude' => 1.0,
+                'feed_name' => $name,
+            ]);
+        }
+
+        $names = array_column($this->request('GET', '/db-feeds')->get_data(), 'feed_name');
+
+        $this->assertContains('0', $names);
+        $this->assertContains('2024', $names);
+        $this->assertContainsOnly('string', $names);
+    }
+
     public function test_update_defaults_persists_value(): void
     {
         $this->request('PUT', '/defaults', [ 'height' => 800 ]);

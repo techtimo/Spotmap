@@ -260,6 +260,40 @@ describe( 'Spotmap.initMap — error response handling', () => {
     } );
 } );
 
+describe( 'Spotmap.initMap — multiple GPX tracks', () => {
+    it( 'keeps every track in the bounds when names repeat', async () => {
+        mockFetch( { error: true, title: 'no feed', message: '' } );
+        const boundsOf = [ vi.fn(), vi.fn() ];
+        boundsOf.forEach( ( getBounds ) => {
+            getBounds.mockReturnValue( invalidBounds() );
+        } );
+        let created = 0;
+        const { Spotmap } = await import( '../Spotmap' );
+        const s = new Spotmap(
+            makeOptions( {
+                feeds: [],
+                gpx: [
+                    { url: 'a.gpx', name: 'GPX', visible: true },
+                    { url: 'b.gpx', name: 'GPX', visible: true },
+                ],
+            } )
+        );
+        L.featureGroup = vi.fn().mockImplementation( () => ( {
+            addLayer: vi.fn().mockReturnThis(),
+            addTo: vi.fn().mockReturnThis(),
+            getBounds: boundsOf[ created++ ] ?? boundsOf[ 1 ],
+        } ) ) as unknown as typeof L.featureGroup;
+
+        await s.initMap();
+        boundsOf.forEach( ( getBounds ) => getBounds.mockClear() );
+        capturedGpxEmitter!._fire( 'loaded' );
+
+        expect( created ).toBe( 2 );
+        expect( boundsOf[ 0 ] ).toHaveBeenCalled();
+        expect( boundsOf[ 1 ] ).toHaveBeenCalled();
+    } );
+} );
+
 describe( 'Spotmap.initMap — fullscreen button', () => {
     beforeEach( () => {
         mockFetch( { error: true, title: 'no feed', message: '' } );

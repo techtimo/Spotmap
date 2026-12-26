@@ -430,7 +430,7 @@ export class Spotmap {
             return;
         }
 
-        for ( const entry of this.options.gpx ) {
+        for ( const [ index, entry ] of this.options.gpx.entries() ) {
             const color = this.layerManager.getGpxColor( entry.color );
             const gpxOptions = {
                 async: true,
@@ -487,14 +487,15 @@ export class Spotmap {
                 } );
 
             const html = ` ${ getColorDot( color ) }${ downloadLink }`;
-            this.layers.gpx[ entry.name ] = {
-                featureGroup: L.featureGroup( [ track ] ),
-            };
+            const featureGroup = L.featureGroup( [ track ] );
+            // Key by position: names may repeat, and a shared key would drop
+            // all but the last track from the bounds.
+            this.layers.gpx[ `gpx-${ index }` ] = { featureGroup };
             if ( entry.visible !== false ) {
-                this.layers.gpx[ entry.name ].featureGroup.addTo( this.map );
+                featureGroup.addTo( this.map );
             }
             this.layerManager.layerControl.addOverlay(
-                this.layers.gpx[ entry.name ].featureGroup,
+                featureGroup,
                 entry.name + html
             );
         }

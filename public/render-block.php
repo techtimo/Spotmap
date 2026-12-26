@@ -48,16 +48,12 @@ if ( empty( $feeds ) && empty( $attributes['maps'] ) ) {
 
 // If styles are still empty, build from admin defaults (mirrors shortcode behaviour).
 if ( empty( $styles ) ) {
-	$defaults   = Spotmap_Options::get_settings();
-	$colors     = array_values( array_filter( array_map( 'trim', explode( ',', $defaults['color'] ) ) ) );
-	$splitlines = array_values( array_filter( array_map( 'trim', explode( ',', (string) $defaults['splitlines'] ) ) ) );
-	$num_colors = max( 1, count( $colors ) );
-	foreach ( array_values( $feeds ) as $i => $feed_name ) {
-		$styles[ $feed_name ] = array(
-			'color'      => $colors[ $i % $num_colors ] ?? 'blue',
-			'splitLines' => $splitlines[0] ?? '12',
-		);
-	}
+    $defaults = Spotmap_Options::get_settings();
+    $styles   = Spotmap_Options::build_feed_styles(
+        $feeds,
+        Spotmap_Options::parse_list( $defaults['color'] ),
+        Spotmap_Options::parse_list( $defaults['splitlines'] )
+    );
 }
 
 $options = wp_json_encode( array(

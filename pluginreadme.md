@@ -8,7 +8,7 @@ License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.5
 Requires PHP: 8.2
 Tested up to: 7.0
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 
 Live GPS tracking for WordPress. Display positions from SPOT, Garmin inReach, OsmAnd & Teltonika on interactive Leaflet maps. Self-hosted.
 
@@ -179,6 +179,15 @@ Head over to the [support forum](https://wordpress.org/support/plugin/spotmap/) 
 
 ## Changelog
 
+### 1.0.1
+
+* Fix: settings page stayed blank when a feed had a purely numeric name such as "0" or "2024"
+* Fix: the "Defaults" settings tab stayed blank
+* Fix: `[spotmap]` with several GPX files showed "undefined" as track name and only zoomed to the last file
+* Fix: `colors` and `splitlines` now cycle when there are fewer values than feeds; this could cause a critical error
+* Fix: `splitlines="0"` no longer causes a critical error
+* Fix: `[spotmap color="..."]` from 0.11.x works again as an alias for `colors`
+
 ### 1.0.0
 
 * New: **Garmin inReach** device support — receive positions via MapShare feed
@@ -198,6 +207,10 @@ Head over to the [support forum](https://wordpress.org/support/plugin/spotmap/) 
 * And many more fixes ...
 
 ## Upgrade Notice
+
+### 1.0.1
+
+Bug fixes for the settings page, GPX tracks and shortcodes. Recommended for everyone who updated from 0.11.x.
 
 ### 1.0.0
 

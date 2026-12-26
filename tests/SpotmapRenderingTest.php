@@ -89,6 +89,64 @@ class SpotmapRenderingTest extends WP_UnitTestCase
         $this->assertSame($sc['maps'], $block['maps']);
     }
 
+    public function test_shortcode_cycles_colors_and_splitlines(): void
+    {
+        $options = $this->extract_options(do_shortcode(
+            '[spotmap feeds="f1,f2,f3" colors="red,green" splitlines="6,0"]'
+        ));
+
+        $this->assertSame([
+            'f1' => ['color' => 'red', 'splitLines' => '6'],
+            'f2' => ['color' => 'green', 'splitLines' => '0'],
+            'f3' => ['color' => 'red', 'splitLines' => '6'],
+        ], $options['styles']);
+    }
+
+    /**
+     * Regression test for issue #243: a single value for several feeds.
+     */
+    public function test_shortcode_applies_single_zero_splitline_to_all_feeds(): void
+    {
+        $options = $this->extract_options(do_shortcode('[spotmap feeds="f1,f2" splitlines="0"]'));
+
+        $this->assertSame(['0', '0'], array_column($options['styles'], 'splitLines'));
+    }
+
+    public function test_default_styles_cycle_identically_in_both(): void
+    {
+        Spotmap_Options::save_settings(array_merge(
+            Spotmap_Options::get_settings_defaults(),
+            ['color' => 'red,green', 'splitlines' => '0,24']
+        ));
+
+        $sc    = $this->extract_options(do_shortcode('[spotmap feeds="f1,f2,f3"]'));
+        $block = $this->extract_options($this->render_block([ 'feeds' => ['f1', 'f2', 'f3'] ]));
+
+        $this->assertSame(['0', '24', '0'], array_column($block['styles'], 'splitLines'));
+        $this->assertSame($sc['styles'], $block['styles']);
+    }
+
+    public function test_shortcode_accepts_legacy_color_attribute(): void
+    {
+        $legacy = $this->extract_options(do_shortcode('[spotmap feeds="f1" color="red"]'));
+        $both   = $this->extract_options(do_shortcode('[spotmap feeds="f1" color="red" colors="green"]'));
+
+        $this->assertSame('red', $legacy['styles']['f1']['color']);
+        $this->assertSame('green', $both['styles']['f1']['color']);
+    }
+
+    public function test_shortcode_passes_gpx_names_to_the_engine(): void
+    {
+        $options = $this->extract_options(do_shortcode(
+            '[spotmap gpx-url="a.gpx,b.gpx" gpx-name="Thailand,Australien" gpx-color="red,green"]'
+        ));
+
+        $this->assertSame([
+            ['name' => 'Thailand', 'url' => 'a.gpx', 'color' => 'red'],
+            ['name' => 'Australien', 'url' => 'b.gpx', 'color' => 'green'],
+        ], $options['gpx']);
+    }
+
     public function test_mapcenter_option_matches(): void
     {
         $sc    = $this->extract_options(do_shortcode('[spotmap mapcenter="auto" feeds="f1"]'));
