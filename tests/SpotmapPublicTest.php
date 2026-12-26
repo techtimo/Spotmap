@@ -64,14 +64,14 @@ class SpotmapPublicTest extends WP_Ajax_UnitTestCase
             self::SHORTCODE_DEFAULTS,
             []
         );
-        $this->assertSame([0 => 'first', 2 => 'third'], $result[$attribute]);
+        $this->assertSame(['first', 'third'], $result[$attribute]);
 
         $values = [2 => 'first', 4 => 'third'];
         $result = self::$public->normalize_spotmap_attributes([$attribute => $values], self::SHORTCODE_DEFAULTS, []);
         $this->assertSame($values, $result[$attribute]);
 
         $result = self::$public->normalize_spotmap_attributes([$attribute => ''], self::SHORTCODE_DEFAULTS, []);
-        $this->assertSame('', $result[$attribute]);
+        $this->assertSame([], $result[$attribute]);
     }
 
     /**

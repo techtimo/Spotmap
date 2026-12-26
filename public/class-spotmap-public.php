@@ -269,7 +269,7 @@ class Spotmap_Public{
      * @param array|string $atts Shortcode attributes; WordPress uses '' when omitted.
      * @param array $defaults Plugin settings.
      * @param array $feed_names Available feed names.
-     * @return array Supported attributes, with list attributes as arrays.
+     * @return array Supported attributes, with comma-separated lists as arrays.
      */
     public function normalize_spotmap_attributes($atts, array $defaults, array $feed_names): array
     {
@@ -316,14 +316,11 @@ class Spotmap_Public{
             }
         }
 
-        // Split comma-separated lists and remove empty entries ("0" is kept).
-        // Already-array values are left unchanged.
+        // Split comma-separated lists and remove empty entries.
+        // Arrays and null (attribute not set) are left unchanged.
         foreach (['feeds', 'splitlines', 'colors', 'gpx-name', 'gpx-url', 'gpx-color', 'maps', 'map-overlays'] as $value) {
-            if (!is_array($a[$value])) {
-                $a[$value] = array_values(array_filter(
-                    array_map('trim', explode(',', $a[$value])),
-                    fn($item) => $item !== ''
-                ));
+            if ($a[$value] !== null && !is_array($a[$value])) {
+                $a[$value] = Spotmap_Options::parse_list($a[$value]);
             }
         }
 
@@ -338,18 +335,7 @@ class Spotmap_Public{
         );
 	
 		// valid inputs for feeds?
-		$styles = [];
-		if(!empty($a['feeds'])){
-            // With fewer colors than feeds, every feed gets the first color;
-            // missing splitlines fall back to the first value.
-            $has_all_colors = count($a['colors']) >= count($a['feeds']);
-            foreach ($a['feeds'] as $key => $value) {
-                $styles[$value] = [
-                    'color' => $a['colors'][$has_all_colors ? $key : 0] ?? 'blue',
-                    'splitLines' => $a['splitlines'][$key] ?? $a['splitlines'][0] ?? '12',
-                ];
-            }
-		}
+        $styles = Spotmap_Options::build_feed_styles($a['feeds'] ?? [], $a['colors'] ?? [], $a['splitlines'] ?? []);
 
 		// If last-point is set, mark it on every feed style so the engine highlights
 		// the latest point — matching the per-feed lastPoint toggle in the block editor.

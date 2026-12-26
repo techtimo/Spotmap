@@ -13,7 +13,7 @@ require_once plugin_dir_path( __FILE__ ) . '../includes/class-spotmap-database.p
 
 $map_id = 'spotmap-container-' . wp_rand();
 
-$default_maps = array_values( array_filter( array_map( 'trim', explode( ',', Spotmap_Options::get_setting( 'maps', 'openstreetmap' ) ) ) ) );
+$default_maps = Spotmap_Options::parse_list( Spotmap_Options::get_setting( 'maps', 'openstreetmap' ) );
 $maps         = ! empty( $attributes['maps'] ) ? $attributes['maps'] : $default_maps;
 
 // Detect feed format: new format has feed objects with a 'name' key; old format is an array of strings.
@@ -48,17 +48,12 @@ if ( empty( $feeds ) && empty( $attributes['maps'] ) ) {
 
 // If styles are still empty, build from admin defaults (mirrors shortcode behaviour).
 if ( empty( $styles ) ) {
-	$defaults   = Spotmap_Options::get_settings();
-	$colors     = array_values( array_filter( array_map( 'trim', explode( ',', $defaults['color'] ) ) ) );
-	$splitlines = array_values( array_filter( array_map( 'trim', explode( ',', (string) $defaults['splitlines'] ) ) ) );
-	$num_colors = max( 1, count( $colors ) );
-	$num_splitlines = max( 1, count( $splitlines ) );
-	foreach ( array_values( $feeds ) as $i => $feed_name ) {
-		$styles[ $feed_name ] = array(
-			'color'      => $colors[ $i % $num_colors ] ?? 'blue',
-			'splitLines' => $splitlines[ $i % $num_splitlines ] ?? '12',
-		);
-	}
+    $defaults = Spotmap_Options::get_settings();
+    $styles   = Spotmap_Options::build_feed_styles(
+        $feeds,
+        Spotmap_Options::parse_list( $defaults['color'] ),
+        Spotmap_Options::parse_list( $defaults['splitlines'] )
+    );
 }
 
 $options = wp_json_encode( array(

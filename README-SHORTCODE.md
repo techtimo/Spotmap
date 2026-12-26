@@ -164,5 +164,5 @@ Renders a table of SPOT message events (OK check-ins, HELP alerts, custom messag
 
 - **Flag attributes** (`auto-reload`, `last-point`, `debug`) activate when the attribute name is present with no value: `[spotmap auto-reload]`. Providing a truthy value also works: `auto-reload="1"`.
 - **Comma-separated lists** (`feeds`, `colors`, `splitlines`, `maps`, `gpx-url`, etc.) are split on `,`; empty entries are stripped.
-- **`colors` and `splitlines`** are padded to match the number of feeds by repeating the first value if too few entries are supplied.
+- **`colors` and `splitlines`** cycle if fewer values than feeds are supplied (`colors="blue,red"` with three feeds gives blue, red, blue).
 - **Admin defaults** for `height`, `width`, `mapcenter`, `maps`, `color`, `splitlines`, and `filter-points` come from *Spotmap → Settings* and can be overridden per-shortcode instance.
