@@ -232,6 +232,10 @@ class Spotmap_Public{
 			$atts = [];
 		}
 		// error_log("Shortcode init vals: ".wp_json_encode($atts));
+        // `color` was renamed to `colors` in 1.0.0; keep old shortcodes working.
+        if (isset($atts['color']) && ! isset($atts['colors'])) {
+            $atts['colors'] = $atts['color'];
+        }
 		// $atts['feeds'] = $atts['devices'];
 		$defaults = Spotmap_Options::get_settings();
 		$a = array_merge(
@@ -276,17 +280,13 @@ class Spotmap_Public{
 			}
 		}
 		
-		foreach (['feeds','splitlines','colors','gpx-name','gpx-url','gpx-color','maps','map-overlays',] as $value) {
-			if(!empty($a[$value]) && !is_array($a[$value])){
-				// error_log($a[$value]);
-				$a[$value] = explode(',',$a[$value]);
-				foreach ($a[$value] as $key => &$data) {
-					if (empty($data)){
-						unset($a[$value][$key]);
-					}
-				}
-			}
-		}
+        // Split comma-separated lists and remove empty entries.
+        // Arrays and null (attribute not set) are left unchanged.
+        foreach (['feeds', 'splitlines', 'colors', 'gpx-name', 'gpx-url', 'gpx-color', 'maps', 'map-overlays'] as $value) {
+            if ($a[$value] !== null && ! is_array($a[$value])) {
+                $a[$value] = Spotmap_Options::parse_list($a[$value]);
+            }
+        }
 		// error_log(wp_json_encode($a));
 		foreach ($atts as $key => &$values) {
 			if(is_array($values)){
@@ -299,26 +299,7 @@ class Spotmap_Public{
 		}
 	
 		// valid inputs for feeds?
-		$styles = [];
-		if(!empty($a['feeds'])){
-			$number_of_feeds = count($a['feeds']);
-			$count_present_numbers = count($a['splitlines']);
-			if($count_present_numbers < $number_of_feeds){
-				$fillup_array = array_fill($count_present_numbers, $number_of_feeds - $count_present_numbers, $a['splitlines'][0]);
-				$a['splitlines'] = array_merge($a['splitlines'],$fillup_array);
-
-				// error_log(print_r($a['splitlines'],true));
-			}
-			if(count($a['colors']) < $number_of_feeds){
-				$a['colors'] = array_fill(0,$number_of_feeds, $a['colors'][0]);
-			}
-			foreach ($a['feeds'] as $key => $value) {
-				$styles[$value] = [
-					'color'=>$a['colors'][$key],
-					'splitLines' => $a['splitlines'][$key],
-					];
-			}
-		}
+        $styles = Spotmap_Options::build_feed_styles($a['feeds'] ?? [], $a['colors'] ?? [], $a['splitlines'] ?? []);
 
 		// If last-point is set, mark it on every feed style so the engine highlights
 		// the latest point — matching the per-feed lastPoint toggle in the block editor.
@@ -350,7 +331,7 @@ class Spotmap_Public{
 			foreach ($a['gpx-url'] as $key => $url) {
 				$name = $a['gpx-name'][$key];
 				$gpx[] = [
-					'title' => $name,
+					'name' => $name,
 					'url' => $url,
 					"color" => $a['gpx-color'][$key]
 				];

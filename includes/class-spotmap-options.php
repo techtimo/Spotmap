@@ -104,6 +104,47 @@ class Spotmap_Options
     }
 
     /**
+     * Splits a comma-separated value into a trimmed, re-indexed list.
+     *
+     * Empty entries are removed, but "0" is kept: splitlines="0" disables
+     * splitting and must not be treated as missing.
+     *
+     * @param mixed $value Comma-separated string or number.
+     * @return string[]
+     */
+    public static function parse_list($value): array
+    {
+        return array_values(array_filter(
+            array_map('trim', explode(',', (string) $value)),
+            fn($item) => $item !== ''
+        ));
+    }
+
+    /**
+     * Builds per-feed styles, cycling colors and splitlines when there are
+     * fewer values than feeds. Shared by the shortcode and the block.
+     *
+     * @param string[] $feeds      Feed names.
+     * @param string[] $colors     Colors to cycle through.
+     * @param string[] $splitlines Split-line hours to cycle through.
+     * @return array<string, array{color: string, splitLines: string}>
+     */
+    public static function build_feed_styles(array $feeds, array $colors, array $splitlines): array
+    {
+        $colors     = array_values($colors) ?: ['blue'];
+        $splitlines = array_values($splitlines) ?: ['12'];
+
+        $styles = [];
+        foreach (array_values($feeds) as $i => $feed_name) {
+            $styles[$feed_name] = [
+                'color'      => $colors[$i % count($colors)],
+                'splitLines' => $splitlines[$i % count($splitlines)],
+            ];
+        }
+        return $styles;
+    }
+
+    /**
      * Returns known API token keys with empty-string defaults.
      *
      * @return array<string, string>
