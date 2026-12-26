@@ -42,7 +42,7 @@ export default function Edit( { attributes, setAttributes } ) {
 
     const availableFeeds =
         // eslint-disable-next-line no-undef
-        typeof spotmapjsobj !== 'undefined' ? spotmapjsobj.feeds ?? [] : [];
+        typeof spotmapjsobj !== 'undefined' ? ( spotmapjsobj.feeds ?? [] ) : [];
 
     const tableRef = useRef( null );
     const spotmapRef = useRef( null );

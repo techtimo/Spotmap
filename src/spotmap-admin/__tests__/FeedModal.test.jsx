@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import FeedModal from '../components/FeedModal';
 import { REDACTED, providers } from './fixtures';
 
-jest.mock( '../api', () => ( { REDACTED: '__REDACTED__' } ) );
+vi.mock( '../api', () => ( { REDACTED: '__REDACTED__' } ) );
 
 const noop = () => {};
 const pushProviders = {
@@ -75,7 +75,7 @@ describe( 'FeedModal — add mode', () => {
 
     it( 'calls onSave with typed values', async () => {
         const user = userEvent.setup();
-        const onSave = jest.fn().mockResolvedValue( undefined );
+        const onSave = vi.fn().mockResolvedValue( undefined );
         render(
             <FeedModal
                 providers={ providers }
@@ -184,7 +184,7 @@ describe( 'FeedModal — edit mode', () => {
 
     it( 'passes feed id to onSave', async () => {
         const user = userEvent.setup();
-        const onSave = jest.fn().mockResolvedValue( undefined );
+        const onSave = vi.fn().mockResolvedValue( undefined );
         render(
             <FeedModal
                 providers={ providers }
@@ -206,7 +206,7 @@ describe( 'FeedModal — edit mode', () => {
 
     it( 'calls onClose when Cancel is clicked', async () => {
         const user = userEvent.setup();
-        const onClose = jest.fn();
+        const onClose = vi.fn();
         render(
             <FeedModal
                 providers={ providers }
@@ -221,9 +221,7 @@ describe( 'FeedModal — edit mode', () => {
 
     it( 'shows error notice when onSave rejects', async () => {
         const user = userEvent.setup();
-        const onSave = jest
-            .fn()
-            .mockRejectedValue( new Error( 'Server error' ) );
+        const onSave = vi.fn().mockRejectedValue( new Error( 'Server error' ) );
         render(
             <FeedModal
                 providers={ providers }

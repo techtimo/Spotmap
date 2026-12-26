@@ -1,5 +1,6 @@
 import { useState, useEffect } from '@wordpress/element';
 import {
+    Button,
     TextControl,
     // eslint-disable-next-line @wordpress/no-unsafe-wp-apis
     __experimentalNumberControl as NumberControl,

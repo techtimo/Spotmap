@@ -74,7 +74,9 @@ export default function MapsToolbarGroup( {
                             value={ maps.join( ',' ) }
                             onChange={ ( val ) =>
                                 onChangeMaps(
-                                    val ? val.split( ',' ).filter( Boolean ) : []
+                                    val
+                                        ? val.split( ',' ).filter( Boolean )
+                                        : []
                                 )
                             }
                             minSelected={ 1 }

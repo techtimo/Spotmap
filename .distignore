@@ -6,8 +6,8 @@ scripts/
 webpack.config.js
 tsconfig.json
 babel.config.js
-jest.config.js
-jest.setup.js
+vitest.config.mjs
+vitest.setup.js
 package.json
 package-lock.json
 composer.lock
@@ -46,7 +46,7 @@ pluginreadme.md
 .vscode/
 
 # Linting / formatting configs
-.eslintignore
+.stylelintrc.json
 .eslintrc*
 .prettierrc*
 .stylelintignore

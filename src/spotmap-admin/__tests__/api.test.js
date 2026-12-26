@@ -1,9 +1,9 @@
 import apiFetch from '@wordpress/api-fetch';
 import * as api from '../api';
 
-jest.mock( '@wordpress/api-fetch', () => {
-    const mock = jest.fn();
-    mock.use = jest.fn();
+vi.mock( '@wordpress/api-fetch', () => {
+    const mock = vi.fn();
+    mock.use = vi.fn();
     return { __esModule: true, default: mock };
 } );
 

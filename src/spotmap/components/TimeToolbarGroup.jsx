@@ -31,7 +31,7 @@ const PRESETS = [
     { value: 'last-2-weeks', label: __( 'Last 2 weeks', 'spotmap' ) },
     { value: 'this-month', label: __( 'This month', 'spotmap' ) },
     { value: 'last-month', label: __( 'Last month', 'spotmap' ) },
-    { value: 'this-year', label:    __( 'This year', 'spotmap' ) },
+    { value: 'this-year', label: __( 'This year', 'spotmap' ) },
     { value: 'configurable', label: __( 'Configurable time span', 'spotmap' ) },
 ];
 
@@ -217,7 +217,12 @@ function EndpointSection( {
     const set = ( type ) => onChange( { ...state, type } );
     const clear = () => {
         setShowPresetSelect( false );
-        onChange( { type: 'none', relAmount: '1', relUnit: 'hours', specific: '' } );
+        onChange( {
+            type: 'none',
+            relAmount: '1',
+            relUnit: 'hours',
+            specific: '',
+        } );
     };
 
     // When user clicks the relative radio we first show the presets dropdown.
@@ -344,16 +349,23 @@ function EndpointSection( {
             { state.type === 'specific' && (
                 <div style={ { marginLeft: '24px' } }>
                     { state.specific && isNaN( new Date( state.specific ) ) ? (
-                        <div style={ { display: 'flex', alignItems: 'center', gap: '8px' } }>
+                        <div
+                            style={ {
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '8px',
+                            } }
+                        >
                             <div style={ { fontSize: '13px' } }>
-                                { __( 'Saved keyword:' ) } <strong>{ state.specific }</strong>
+                                { __( 'Saved keyword:' ) }{ ' ' }
+                                <strong>{ state.specific }</strong>
                             </div>
-                    
                         </div>
                     ) : (
                         <DateTimePicker
                             currentDate={
-                                state.specific || (() => {
+                                state.specific ||
+                                ( () => {
                                     const d = new Date();
                                     d.setHours( 0, 0, 0, 0 );
                                     return d.toISOString();
@@ -418,11 +430,16 @@ const pad = ( n ) => String( n ).padStart( 2, '0' );
 const formatForStorage = ( d ) => {
     if ( ! ( d instanceof Date ) ) return '';
     return (
-        d.getFullYear() + '-' +
-        pad( d.getMonth() + 1 ) + '-' +
-        pad( d.getDate() ) + ' ' +
-        pad( d.getHours() ) + ':' +
-        pad( d.getMinutes() ) + ':' +
+        d.getFullYear() +
+        '-' +
+        pad( d.getMonth() + 1 ) +
+        '-' +
+        pad( d.getDate() ) +
+        ' ' +
+        pad( d.getHours() ) +
+        ':' +
+        pad( d.getMinutes() ) +
+        ':' +
         pad( d.getSeconds() )
     );
 };
@@ -526,7 +543,6 @@ export default function TimeToolbarGroup( { dateRange, onChangeDateRange } ) {
         setIsOpen( false );
     };
 
-    
     // Apply a preset to a specific endpoint ('from' or 'to').
     const applyPresetFor = ( which, val ) => {
         if ( ! val ) return;
@@ -535,39 +551,80 @@ export default function TimeToolbarGroup( { dateRange, onChangeDateRange } ) {
 
         if ( val === 'configurable' ) {
             setLocalMode( 'range' );
-            setState( { type: 'relative', relAmount: '1', relUnit: 'hours', specific: '' } );
+            setState( {
+                type: 'relative',
+                relAmount: '1',
+                relUnit: 'hours',
+                specific: '',
+            } );
             return;
         }
         if ( val === 'today' ) {
             setLocalMode( 'range' );
-            setState( { type: 'specific', specific: 'today', relAmount: '1', relUnit: 'hours' } );
+            setState( {
+                type: 'specific',
+                specific: 'today',
+                relAmount: '1',
+                relUnit: 'hours',
+            } );
             return;
         }
         if ( val === 'this-week' ) {
             setLocalMode( 'range' );
-            setState( { type: 'specific', specific: 'this-week', relAmount: '1', relUnit: 'hours' } );
+            setState( {
+                type: 'specific',
+                specific: 'this-week',
+                relAmount: '1',
+                relUnit: 'hours',
+            } );
             return;
         }
 
         if ( val === 'this-month' ) {
-            const start = startOfDay( new Date( now.getFullYear(), now.getMonth(), 1 ) );
+            const start = startOfDay(
+                new Date( now.getFullYear(), now.getMonth(), 1 )
+            );
             setLocalMode( 'range' );
             if ( which === 'from' ) {
-                setState( { type: 'specific', specific: formatForStorage( start ), relAmount: '1', relUnit: 'hours' } );
+                setState( {
+                    type: 'specific',
+                    specific: formatForStorage( start ),
+                    relAmount: '1',
+                    relUnit: 'hours',
+                } );
             } else {
-                setState( { type: 'specific', specific: formatForStorage( now ), relAmount: '1', relUnit: 'hours' } );
+                setState( {
+                    type: 'specific',
+                    specific: formatForStorage( now ),
+                    relAmount: '1',
+                    relUnit: 'hours',
+                } );
             }
             return;
         }
 
         if ( val === 'last-month' ) {
-            const start = startOfDay( new Date( now.getFullYear(), now.getMonth() - 1, 1 ) );
-            const end = endOfDay( new Date( now.getFullYear(), now.getMonth(), 0 ) );
+            const start = startOfDay(
+                new Date( now.getFullYear(), now.getMonth() - 1, 1 )
+            );
+            const end = endOfDay(
+                new Date( now.getFullYear(), now.getMonth(), 0 )
+            );
             setLocalMode( 'range' );
             if ( which === 'from' ) {
-                setState( { type: 'specific', specific: formatForStorage( start ), relAmount: '1', relUnit: 'hours' } );
+                setState( {
+                    type: 'specific',
+                    specific: formatForStorage( start ),
+                    relAmount: '1',
+                    relUnit: 'hours',
+                } );
             } else {
-                setState( { type: 'specific', specific: formatForStorage( end ), relAmount: '1', relUnit: 'hours' } );
+                setState( {
+                    type: 'specific',
+                    specific: formatForStorage( end ),
+                    relAmount: '1',
+                    relUnit: 'hours',
+                } );
             }
             return;
         }
@@ -576,9 +633,19 @@ export default function TimeToolbarGroup( { dateRange, onChangeDateRange } ) {
             const start = startOfDay( new Date( now.getFullYear(), 0, 1 ) );
             setLocalMode( 'range' );
             if ( which === 'from' ) {
-                setState( { type: 'specific', specific: formatForStorage( start ), relAmount: '1', relUnit: 'hours' } );
+                setState( {
+                    type: 'specific',
+                    specific: formatForStorage( start ),
+                    relAmount: '1',
+                    relUnit: 'hours',
+                } );
             } else {
-                setState( { type: 'specific', specific: formatForStorage( now ), relAmount: '1', relUnit: 'hours' } );
+                setState( {
+                    type: 'specific',
+                    specific: formatForStorage( now ),
+                    relAmount: '1',
+                    relUnit: 'hours',
+                } );
             }
             return;
         }
@@ -588,9 +655,19 @@ export default function TimeToolbarGroup( { dateRange, onChangeDateRange } ) {
             const end = endOfDay( new Date( now.getFullYear() - 1, 11, 31 ) );
             setLocalMode( 'range' );
             if ( which === 'from' ) {
-                setState( { type: 'specific', specific: formatForStorage( start ), relAmount: '1', relUnit: 'hours' } );
+                setState( {
+                    type: 'specific',
+                    specific: formatForStorage( start ),
+                    relAmount: '1',
+                    relUnit: 'hours',
+                } );
             } else {
-                setState( { type: 'specific', specific: formatForStorage( end ), relAmount: '1', relUnit: 'hours' } );
+                setState( {
+                    type: 'specific',
+                    specific: formatForStorage( end ),
+                    relAmount: '1',
+                    relUnit: 'hours',
+                } );
             }
             return;
         }
@@ -601,7 +678,12 @@ export default function TimeToolbarGroup( { dateRange, onChangeDateRange } ) {
             const amt = relMatch[ 1 ];
             const unit = normalizeUnit( relMatch[ 2 ] );
             setLocalMode( 'range' );
-            setState( { type: 'relative', relAmount: String( amt ), relUnit: unit, specific: '' } );
+            setState( {
+                type: 'relative',
+                relAmount: String( amt ),
+                relUnit: unit,
+                specific: '',
+            } );
             return;
         }
     };
@@ -666,7 +748,11 @@ export default function TimeToolbarGroup( { dateRange, onChangeDateRange } ) {
                                         currentDate={
                                             singleDay
                                                 ? `${ singleDay }T00:00:00`
-                                                : (() => { const d = new Date(); d.setHours(0, 0, 0, 0); return d.toISOString(); })()
+                                                : ( () => {
+                                                      const d = new Date();
+                                                      d.setHours( 0, 0, 0, 0 );
+                                                      return d.toISOString();
+                                                  } )()
                                         }
                                         onChange={ ( date ) =>
                                             setSingleDay(
@@ -687,7 +773,9 @@ export default function TimeToolbarGroup( { dateRange, onChangeDateRange } ) {
                                         setFromState( s );
                                         setShowErrors( false );
                                     } }
-                                    onPresetSelect={ ( v ) => applyPresetFor( 'from', v ) }
+                                    onPresetSelect={ ( v ) =>
+                                        applyPresetFor( 'from', v )
+                                    }
                                 />
                                 <hr
                                     style={ {
@@ -702,7 +790,9 @@ export default function TimeToolbarGroup( { dateRange, onChangeDateRange } ) {
                                         setToState( s );
                                         setShowErrors( false );
                                     } }
-                                    onPresetSelect={ ( v ) => applyPresetFor( 'to', v ) }
+                                    onPresetSelect={ ( v ) =>
+                                        applyPresetFor( 'to', v )
+                                    }
                                     advancedRelative
                                 />
                             </>

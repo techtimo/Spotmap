@@ -3,18 +3,18 @@ import userEvent from '@testing-library/user-event';
 import FeedsTab from '../tabs/FeedsTab';
 import { REDACTED, providers } from './fixtures';
 
-jest.mock( '../api', () => ( {
+vi.mock( '../api', () => ( {
     REDACTED: '__REDACTED__',
-    getFeeds: jest.fn(),
-    getDbFeeds: jest.fn(),
-    createFeed: jest.fn(),
-    updateFeed: jest.fn(),
-    deleteFeed: jest.fn(),
-    deleteDbFeedPoints: jest.fn(),
+    getFeeds: vi.fn(),
+    getDbFeeds: vi.fn(),
+    createFeed: vi.fn(),
+    updateFeed: vi.fn(),
+    deleteFeed: vi.fn(),
+    deleteDbFeedPoints: vi.fn(),
 } ) );
 
 // FeedModal imports icons — stub the module.
-jest.mock( '../icons', () => ( { ICONS: [ 'star' ] } ) );
+vi.mock( '../icons', () => ( { ICONS: [ 'star' ] } ) );
 
 import * as api from '../api';
 
@@ -58,8 +58,8 @@ beforeEach( () => {
 } );
 
 afterEach( () => {
-    jest.clearAllMocks();
-    jest.restoreAllMocks();
+    vi.clearAllMocks();
+    vi.restoreAllMocks();
 } );
 
 describe( 'FeedsTab — loading', () => {
@@ -120,7 +120,7 @@ describe( 'FeedsTab — empty state', () => {
 
 describe( 'FeedsTab — error state', () => {
     it( 'calls onNoticeChange when getFeeds rejects', async () => {
-        const onNoticeChange = jest.fn();
+        const onNoticeChange = vi.fn();
         api.getFeeds.mockRejectedValue( new Error( 'Failed to fetch' ) );
         render(
             <FeedsTab
@@ -156,7 +156,7 @@ describe( 'FeedsTab — add feed', () => {
     } );
 
     it( 'adds new feed to the list after save', async () => {
-        const onNoticeChange = jest.fn();
+        const onNoticeChange = vi.fn();
         const user = userEvent.setup();
         render(
             <FeedsTab
@@ -186,7 +186,7 @@ describe( 'FeedsTab — add feed', () => {
 
 describe( 'FeedsTab — delete feed', () => {
     it( 'feed transitions to orphaned state after deleting config only', async () => {
-        const onNoticeChange = jest.fn();
+        const onNoticeChange = vi.fn();
         const user = userEvent.setup();
 
         render(
@@ -230,7 +230,7 @@ describe( 'FeedsTab — delete feed', () => {
     } );
 
     it( 'deletes points but keeps config from delete modal', async () => {
-        const onNoticeChange = jest.fn();
+        const onNoticeChange = vi.fn();
         const user = userEvent.setup();
 
         render(
