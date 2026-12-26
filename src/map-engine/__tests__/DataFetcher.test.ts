@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, describe, expect, it, vi, type Mock } from 'vitest';
 import { DataFetcher } from '../DataFetcher';
 import type { AjaxRequestBody, SpotPoint } from '../types';
 
@@ -6,9 +6,9 @@ import type { AjaxRequestBody, SpotPoint } from '../types';
 // fetch mock helpers
 // ---------------------------------------------------------------------------
 
-function mockFetch( data: unknown ): jest.Mock {
-    const mock = jest.fn().mockResolvedValue( {
-        json: jest.fn().mockResolvedValue( data as never ),
+function mockFetch( data: unknown ): Mock {
+    const mock = vi.fn().mockResolvedValue( {
+        json: vi.fn().mockResolvedValue( data as never ),
     } as never );
     global.fetch = mock as unknown as typeof fetch;
     return mock;
@@ -326,7 +326,7 @@ describe( 'DataFetcher.removeClosePoints — sentiero_italia load test', () => {
 
 describe( 'DataFetcher.fetchPoints', () => {
     afterEach( () => {
-        jest.restoreAllMocks();
+        vi.restoreAllMocks();
     } );
 
     it( 'returns the point array from the server', async () => {
@@ -440,7 +440,7 @@ describe( 'DataFetcher.abort', () => {
 
     it( 'cancels an in-flight request', async () => {
         // fetch never resolves — simulates a slow network
-        global.fetch = jest
+        global.fetch = vi
             .fn()
             .mockReturnValue(
                 new Promise( () => {} )
@@ -455,7 +455,7 @@ describe( 'DataFetcher.abort', () => {
 
         // The AbortController abort signal is passed to fetch; the promise stays
         // pending but we can verify fetch was called with a signal.
-        const fetchMock = global.fetch as unknown as jest.Mock;
+        const fetchMock = global.fetch as unknown as Mock;
         const signal = ( fetchMock.mock.calls[ 0 ][ 1 ] as RequestInit ).signal;
         expect( signal!.aborted ).toBe( true );
 

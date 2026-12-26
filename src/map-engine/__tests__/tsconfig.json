@@ -2,7 +2,7 @@
     "extends": "../../../tsconfig.json",
     "compilerOptions": {
         "moduleResolution": "node",
-        "types": [ "@jest/globals" ]
+        "types": [ "vitest/globals" ]
     },
     "include": [ "./**/*", "../*.ts" ],
     "exclude": []

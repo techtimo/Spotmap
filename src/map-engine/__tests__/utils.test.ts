@@ -1,10 +1,11 @@
+import type { MockInstance } from 'vitest';
 import { debug, getColorDot } from '../utils';
 
 describe( 'debug', () => {
-    let spy: jest.SpyInstance;
+    let spy: MockInstance;
 
     beforeEach( () => {
-        spy = jest.spyOn( console, 'log' ).mockImplementation( () => {} );
+        spy = vi.spyOn( console, 'log' ).mockImplementation( () => {} );
     } );
 
     afterEach( () => {

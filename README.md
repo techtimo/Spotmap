@@ -67,7 +67,7 @@ The plugin is automatically mounted and activated in the local environment via `
 
 ### Testing
 
-#### JS unit tests (Jest)
+#### JS unit tests (Vitest)
 
 ```bash
 npm run test:js

@@ -161,11 +161,10 @@ export interface SpotmapLayers {
 }
 
 /** Options for the [spotmessages] shortcode table view */
-export interface TableOptions
-    extends Pick<
-        SpotmapOptions,
-        'feeds' | 'dateRange' | 'date' | 'autoReload' | 'filterPoints' | 'debug'
-    > {
+export interface TableOptions extends Pick<
+    SpotmapOptions,
+    'feeds' | 'dateRange' | 'date' | 'autoReload' | 'filterPoints' | 'debug'
+> {
     type?: string[];
     orderBy?: string;
     limit?: number;

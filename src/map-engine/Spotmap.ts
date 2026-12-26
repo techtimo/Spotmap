@@ -87,7 +87,8 @@ export class Spotmap {
 
     updateButtons(
         locateButton: boolean | undefined,
-        navigationButtons: import('./types').NavigationButtonsConfig | undefined
+        navigationButtons:
+            import( './types' ).NavigationButtonsConfig | undefined
     ): void {
         if ( ! this.buttonManager ) {
             return;
@@ -282,7 +283,7 @@ export class Spotmap {
             }
 
             if ( ! response.error && ! response.empty ) {
-                for ( const entry of response as import('./types').SpotPoint[] ) {
+                for ( const entry of response as import( './types' ).SpotPoint[] ) {
                     this.ensureFeedLayer( entry.feed_name );
                     this.markerManager.addPoint( entry );
                     this.lineManager.addPointToLine( entry );
@@ -564,16 +565,21 @@ export class Spotmap {
 
             const { from, to } = this.options.dateRange ?? {};
             if ( from || to ) {
-                parts.push( `Date range: ${ [ from, to ].filter( Boolean ).join( ' – ' ) }` );
+                parts.push(
+                    `Date range: ${ [ from, to ].filter( Boolean ).join( ' – ' ) }`
+                );
             }
 
-            detail = parts.length > 0
-                ? `No tracking data was found for ${ parts.join( ', ' ) }.`
-                : 'No tracking data has been stored yet.';
+            detail =
+                parts.length > 0
+                    ? `No tracking data was found for ${ parts.join( ', ' ) }.`
+                    : 'No tracking data has been stored yet.';
         }
 
         const content = `<strong>No points to display</strong>${
-            detail ? `<br><span style="font-size:0.9em;color:#666">${ detail }</span>` : ''
+            detail
+                ? `<br><span style="font-size:0.9em;color:#666">${ detail }</span>`
+                : ''
         }`;
 
         this.emptyStatePopup = L.popup( {
