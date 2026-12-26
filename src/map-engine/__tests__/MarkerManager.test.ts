@@ -2,10 +2,12 @@ import {
     describe,
     it,
     expect,
-    jest,
+    vi,
+    type Mock,
+    type MockedFunction,
     beforeEach,
     afterEach,
-} from '@jest/globals';
+} from 'vitest';
 import { MarkerManager } from '../MarkerManager';
 import type { SpotPoint } from '../types';
 
@@ -148,12 +150,12 @@ describe( 'MarkerManager.getPopupHtml', () => {
 describe( 'MarkerManager instance', () => {
     beforeEach( () => {
         const mockMarker = {
-            bindPopup: jest.fn().mockReturnThis(),
-            on: jest.fn().mockReturnThis(),
+            bindPopup: vi.fn().mockReturnThis(),
+            on: vi.fn().mockReturnThis(),
         };
         ( global as Record< string, unknown > ).L = {
-            BeautifyIcon: { icon: jest.fn().mockReturnValue( {} ) },
-            marker: jest.fn().mockReturnValue( mockMarker ),
+            BeautifyIcon: { icon: vi.fn().mockReturnValue( {} ) },
+            marker: vi.fn().mockReturnValue( mockMarker ),
         };
         ( global as Record< string, unknown > ).spotmapjsobj = { marker: {} };
     } );
@@ -167,13 +169,13 @@ describe( 'MarkerManager instance', () => {
         const mockFeed = {
             points: [] as SpotPoint[],
             markers: [] as unknown[],
-            featureGroup: { addLayer: jest.fn() },
+            featureGroup: { addLayer: vi.fn() },
         };
         // Use `as never` so TypeScript accepts plain objects as mock arguments.
         const manager = new MarkerManager(
             {} as never,
             { feeds: { test: mockFeed } } as never,
-            { getFeedColor: jest.fn().mockReturnValue( 'blue' ) } as never,
+            { getFeedColor: vi.fn().mockReturnValue( 'blue' ) } as never,
             {} as never,
             false,
             2
@@ -186,20 +188,20 @@ describe( 'MarkerManager instance', () => {
         expect( mockFeed.points ).toContain( point );
         // getPopupHtml was called with feedCount=2, so feed name appears in popup
         const markerMock = ( global as Record< string, unknown > ).L as {
-            marker: jest.Mock;
+            marker: Mock;
         };
         const bindPopupCall = (
             markerMock.marker.mock.results[ 0 ].value as {
-                bindPopup: jest.Mock;
+                bindPopup: Mock;
             }
          ).bindPopup.mock.calls[ 0 ][ 0 ] as string;
         expect( bindPopupCall ).toContain( 'OK' );
     } );
 
     it( 'opens a date-ordered gallery scoped to visible feeds on this map', () => {
-        HTMLDialogElement.prototype.showModal = jest.fn();
-        const visibleGroup = { addLayer: jest.fn() };
-        const hiddenGroup = { addLayer: jest.fn() };
+        HTMLDialogElement.prototype.showModal = vi.fn();
+        const visibleGroup = { addLayer: vi.fn() };
+        const hiddenGroup = { addLayer: vi.fn() };
         const earlierPost = makePoint( {
             id: 1,
             type: 'POST',
@@ -239,10 +241,8 @@ describe( 'MarkerManager instance', () => {
             {} as never
         );
         manager.addPoint( selectedPhoto );
-        const leaflet = global.L.marker as jest.MockedFunction<
-            typeof L.marker
-        >;
-        const marker = leaflet.mock.results[ 0 ].value as { on: jest.Mock };
+        const leaflet = global.L.marker as MockedFunction< typeof L.marker >;
+        const marker = leaflet.mock.results[ 0 ].value as { on: Mock };
         const popupOpen = marker.on.mock.calls[ 0 ][ 1 ] as ( event: {
             popup: { getElement: () => HTMLElement };
         } ) => void;

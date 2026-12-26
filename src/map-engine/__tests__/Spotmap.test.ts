@@ -1,11 +1,4 @@
-import {
-    describe,
-    it,
-    expect,
-    jest,
-    beforeEach,
-    afterEach,
-} from '@jest/globals';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { BoundsManager } from '../BoundsManager';
 import type { SpotmapOptions } from '../types';
 
@@ -13,13 +6,15 @@ import type { SpotmapOptions } from '../types';
 // leaflet-easybutton adds itself as a side effect to the L global at import
 // time — mock it so ButtonManager can be imported without errors.
 // ---------------------------------------------------------------------------
-jest.mock( 'leaflet-easybutton', () => ( {} ) );
+vi.mock( 'leaflet-easybutton', () => ( {} ) );
 
-const mockFullScreenAddTo = jest.fn();
-const MockFullScreen = jest.fn().mockImplementation( () => ( {
-    addTo: mockFullScreenAddTo,
-} ) );
-jest.mock( 'leaflet.fullscreen', () => ( {
+const mockFullScreenAddTo = vi.fn();
+const MockFullScreen = vi.fn().mockImplementation( function () {
+    return {
+        addTo: mockFullScreenAddTo,
+    };
+} );
+vi.mock( 'leaflet.fullscreen', () => ( {
     FullScreen: MockFullScreen,
     default: MockFullScreen,
 } ) );
@@ -47,7 +42,7 @@ function createEventEmitter() {
 function invalidBounds() {
     return {
         isValid: () => false,
-        extend: jest.fn().mockReturnThis(),
+        extend: vi.fn().mockReturnThis(),
         toBBoxString: () => '0,0,0,0',
     };
 }
@@ -62,87 +57,85 @@ function buildLeafletMock() {
     } );
 
     const mockMap = {
-        scrollWheelZoom: { enable: jest.fn(), disable: jest.fn() },
-        once: jest.fn(),
-        fitBounds: jest.fn(),
-        setView: jest.fn(),
-        hasLayer: jest.fn().mockReturnValue( true ),
-        getContainer: jest
+        scrollWheelZoom: { enable: vi.fn(), disable: vi.fn() },
+        once: vi.fn(),
+        fitBounds: vi.fn(),
+        setView: vi.fn(),
+        hasLayer: vi.fn().mockReturnValue( true ),
+        getContainer: vi
             .fn()
             .mockReturnValue( document.createElement( 'div' ) ),
-        invalidateSize: jest.fn(),
-        removeLayer: jest.fn(),
-        attributionControl: { setPrefix: jest.fn() },
-        createPane: jest.fn(),
-        getPane: jest.fn().mockReturnValue( mockPane ),
+        invalidateSize: vi.fn(),
+        removeLayer: vi.fn(),
+        attributionControl: { setPrefix: vi.fn() },
+        createPane: vi.fn(),
+        getPane: vi.fn().mockReturnValue( mockPane ),
     };
 
     const mockLayerControl = {
-        addBaseLayer: jest.fn().mockReturnThis(),
-        addOverlay: jest.fn().mockReturnThis(),
-        removeLayer: jest.fn().mockReturnThis(),
-        addTo: jest.fn().mockReturnThis(),
+        addBaseLayer: vi.fn().mockReturnThis(),
+        addOverlay: vi.fn().mockReturnThis(),
+        removeLayer: vi.fn().mockReturnThis(),
+        addTo: vi.fn().mockReturnThis(),
     };
 
     const mockFeatureGroup = {
-        addLayer: jest.fn().mockReturnThis(),
-        addTo: jest.fn().mockReturnThis(),
-        getBounds: jest.fn().mockReturnValue( invalidBounds() ),
+        addLayer: vi.fn().mockReturnThis(),
+        addTo: vi.fn().mockReturnThis(),
+        getBounds: vi.fn().mockReturnValue( invalidBounds() ),
     };
 
     return {
         mockMap,
         L: {
-            map: jest.fn().mockReturnValue( mockMap ),
+            map: vi.fn().mockReturnValue( mockMap ),
             control: {
-                layers: jest.fn().mockReturnValue( mockLayerControl ),
-                scale: jest.fn().mockReturnValue( { addTo: jest.fn() } ),
+                layers: vi.fn().mockReturnValue( mockLayerControl ),
+                scale: vi.fn().mockReturnValue( { addTo: vi.fn() } ),
             },
             Control: {},
             tileLayer: Object.assign(
-                jest
-                    .fn()
-                    .mockReturnValue( { addTo: jest.fn().mockReturnThis() } ),
+                vi.fn().mockReturnValue( { addTo: vi.fn().mockReturnThis() } ),
                 {
-                    wms: jest.fn().mockReturnValue( {
-                        addTo: jest.fn().mockReturnThis(),
+                    wms: vi.fn().mockReturnValue( {
+                        addTo: vi.fn().mockReturnThis(),
                     } ),
                 }
             ),
-            featureGroup: jest.fn().mockReturnValue( mockFeatureGroup ),
-            latLngBounds: jest.fn().mockImplementation( () => invalidBounds() ),
-            GPX: jest.fn().mockImplementation( () => {
+            featureGroup: vi.fn().mockReturnValue( mockFeatureGroup ),
+            latLngBounds: vi.fn().mockImplementation( () => invalidBounds() ),
+            GPX: vi.fn().mockImplementation( function () {
                 const emitter = createEventEmitter();
                 capturedGpxEmitter = emitter;
                 return Object.assign( emitter, {
-                    addTo: jest.fn().mockReturnThis(),
-                    get_distance: jest.fn().mockReturnValue( 0 ),
-                    get_moving_time: jest.fn().mockReturnValue( 0 ),
-                    get_total_time: jest.fn().mockReturnValue( 0 ),
-                    get_elevation_gain: jest.fn().mockReturnValue( 0 ),
-                    get_elevation_loss: jest.fn().mockReturnValue( 0 ),
-                    get_elevation_max: jest.fn().mockReturnValue( 0 ),
-                    get_elevation_min: jest.fn().mockReturnValue( 0 ),
-                    get_elevation_data: jest.fn().mockReturnValue( [] ),
-                    get_moving_speed: jest.fn().mockReturnValue( 0 ),
-                    get_duration_string: jest.fn().mockReturnValue( '' ),
-                    m_to_km: jest.fn().mockReturnValue( 0 ),
+                    addTo: vi.fn().mockReturnThis(),
+                    get_distance: vi.fn().mockReturnValue( 0 ),
+                    get_moving_time: vi.fn().mockReturnValue( 0 ),
+                    get_total_time: vi.fn().mockReturnValue( 0 ),
+                    get_elevation_gain: vi.fn().mockReturnValue( 0 ),
+                    get_elevation_loss: vi.fn().mockReturnValue( 0 ),
+                    get_elevation_max: vi.fn().mockReturnValue( 0 ),
+                    get_elevation_min: vi.fn().mockReturnValue( 0 ),
+                    get_elevation_data: vi.fn().mockReturnValue( [] ),
+                    get_moving_speed: vi.fn().mockReturnValue( 0 ),
+                    get_duration_string: vi.fn().mockReturnValue( '' ),
+                    m_to_km: vi.fn().mockReturnValue( 0 ),
                 } );
             } ),
             BeautifyIcon: {
-                icon: jest.fn().mockReturnValue( {} ),
+                icon: vi.fn().mockReturnValue( {} ),
             },
-            easyBar: jest
+            easyBar: vi
                 .fn()
-                .mockReturnValue( { addTo: jest.fn().mockReturnThis() } ),
-            easyButton: jest
+                .mockReturnValue( { addTo: vi.fn().mockReturnThis() } ),
+            easyButton: vi
                 .fn()
-                .mockReturnValue( { addTo: jest.fn().mockReturnThis() } ),
-            polyline: jest
+                .mockReturnValue( { addTo: vi.fn().mockReturnThis() } ),
+            polyline: vi
                 .fn()
-                .mockReturnValue( { addTo: jest.fn().mockReturnThis() } ),
-            canvas: jest.fn().mockReturnValue( {} ),
-            svg: jest.fn().mockReturnValue( {} ),
+                .mockReturnValue( { addTo: vi.fn().mockReturnThis() } ),
+            canvas: vi.fn().mockReturnValue( {} ),
+            svg: vi.fn().mockReturnValue( {} ),
         },
     };
 }
@@ -167,9 +160,9 @@ function buildSpotmapjsobj() {
 }
 
 function mockFetch( data: unknown ) {
-    global.fetch = jest.fn().mockResolvedValue( {
+    global.fetch = vi.fn().mockResolvedValue( {
         ok: true,
-        json: jest.fn().mockResolvedValue( data ),
+        json: vi.fn().mockResolvedValue( data ),
     } ) as unknown as typeof fetch;
 }
 
@@ -209,7 +202,7 @@ beforeEach( () => {
 afterEach( () => {
     delete ( global as Record< string, unknown > ).L;
     delete ( global as Record< string, unknown > ).spotmapjsobj;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
 } );
 
 // ---------------------------------------------------------------------------
@@ -235,7 +228,7 @@ describe( 'Spotmap.initMap — error response handling', () => {
             message: "Change the 'devices' attribute of your Shortcode",
         } );
 
-        const fitBoundsSpy = jest.spyOn( BoundsManager.prototype, 'fitBounds' );
+        const fitBoundsSpy = vi.spyOn( BoundsManager.prototype, 'fitBounds' );
 
         const { Spotmap } = await import( '../Spotmap' );
         const s = new Spotmap(

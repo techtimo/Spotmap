@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import IconPicker from '../components/IconPicker';
 
 // icons.js requires @fortawesome files at module level — mock it.
-jest.mock( '../icons', () => ( {
+vi.mock( '../icons', () => ( {
     ICONS: [ 'star', 'map-marker-alt', 'heart', 'mountain', 'compass' ],
 } ) );
 
@@ -42,7 +42,7 @@ describe( 'IconPicker', () => {
 
     it( 'calls onSelect with icon name when clicked', async () => {
         const user = userEvent.setup();
-        const onSelect = jest.fn();
+        const onSelect = vi.fn();
         render(
             <IconPicker current="" onSelect={ onSelect } onClose={ noop } />
         );

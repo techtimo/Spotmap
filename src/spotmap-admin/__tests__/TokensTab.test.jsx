@@ -3,10 +3,10 @@ import userEvent from '@testing-library/user-event';
 import TokensTab from '../tabs/TokensTab';
 import { REDACTED } from './fixtures';
 
-jest.mock( '../api', () => ( {
+vi.mock( '../api', () => ( {
     REDACTED: '__REDACTED__',
-    getTokens: jest.fn(),
-    updateTokens: jest.fn(),
+    getTokens: vi.fn(),
+    updateTokens: vi.fn(),
 } ) );
 
 import * as api from '../api';
@@ -22,7 +22,7 @@ beforeEach( () => {
 } );
 
 afterEach( () => {
-    jest.clearAllMocks();
+    vi.clearAllMocks();
 } );
 
 describe( 'TokensTab — REDACTED token (stored)', () => {
@@ -137,7 +137,7 @@ describe( 'TokensTab — empty token (not stored)', () => {
 describe( 'TokensTab — save', () => {
     it( 'calls updateTokens and fires success notice via onNoticeChange', async () => {
         const user = userEvent.setup();
-        const onNoticeChange = jest.fn();
+        const onNoticeChange = vi.fn();
         api.updateTokens.mockResolvedValue( {
             timezonedb: REDACTED,
             mapbox: '',
@@ -158,7 +158,7 @@ describe( 'TokensTab — save', () => {
 
     it( 'fires error notice via onNoticeChange when save fails', async () => {
         const user = userEvent.setup();
-        const onNoticeChange = jest.fn();
+        const onNoticeChange = vi.fn();
         api.updateTokens.mockRejectedValue( new Error( 'Network error' ) );
         render( <TokensTab onNoticeChange={ onNoticeChange } /> );
         await screen.findByText( /Token stored/i );

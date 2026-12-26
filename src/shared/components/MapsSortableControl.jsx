@@ -144,11 +144,7 @@ export default function MapsSortableControl( {
 
     if ( label ) {
         return (
-            <BaseControl
-                label={ label }
-                help={ help }
-                __nextHasNoMarginBottom
-            >
+            <BaseControl label={ label } help={ help } __nextHasNoMarginBottom>
                 <div style={ { marginTop: '8px' } }>{ list }</div>
             </BaseControl>
         );

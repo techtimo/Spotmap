@@ -73,9 +73,9 @@ dialog.spotmap-image-viewer {
     width: 48px;
     height: 48px;
     padding: 0;
-    border: 1px solid rgb( 255 255 255 / 40% );
+    border: 1px solid rgb(255 255 255 / 40%);
     border-radius: 50%;
-    background: rgb( 0 0 0 / 60% );
+    background: rgb(0 0 0 / 60%);
     color: #fff;
     font: 36px/1 sans-serif;
     cursor: pointer;
@@ -87,28 +87,28 @@ dialog.spotmap-image-viewer {
 }
 
 .spotmap-image-viewer-close {
-    top: max( 12px, env( safe-area-inset-top ) );
-    right: max( 12px, env( safe-area-inset-right ) );
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
 }
 
 .spotmap-image-viewer-previous,
 .spotmap-image-viewer-next {
     top: 50%;
-    transform: translateY( -50% );
+    transform: translateY(-50%);
 }
 
 .spotmap-image-viewer-previous {
-    left: max( 12px, env( safe-area-inset-left ) );
+    left: max(12px, env(safe-area-inset-left));
 }
 
 .spotmap-image-viewer-next {
-    right: max( 12px, env( safe-area-inset-right ) );
+    right: max(12px, env(safe-area-inset-right));
 }
 
 .spotmap-image-viewer .spotmap-image-viewer-caption {
     position: absolute;
     right: 16px;
-    bottom: max( 12px, env( safe-area-inset-bottom ) );
+    bottom: max(12px, env(safe-area-inset-bottom));
     left: 16px;
     margin: 0;
     max-height: 56px;

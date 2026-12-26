@@ -1,11 +1,4 @@
-import {
-    beforeEach,
-    afterEach,
-    describe,
-    expect,
-    it,
-    jest,
-} from '@jest/globals';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
 import { ImageViewer, getGalleryImage } from '../ImageViewer';
 import type { SpotPoint } from '../types';
 
@@ -35,12 +28,12 @@ describe( 'ImageViewer', () => {
     let viewer: ImageViewer;
 
     beforeEach( () => {
-        HTMLDialogElement.prototype.showModal = jest.fn( function (
+        HTMLDialogElement.prototype.showModal = vi.fn( function (
             this: HTMLDialogElement
         ) {
             this.open = true;
         } );
-        HTMLDialogElement.prototype.close = jest.fn( function (
+        HTMLDialogElement.prototype.close = vi.fn( function (
             this: HTMLDialogElement
         ) {
             this.open = false;

@@ -87,7 +87,8 @@ export class Spotmap {
 
     updateButtons(
         locateButton: boolean | undefined,
-        navigationButtons: import('./types').NavigationButtonsConfig | undefined
+        navigationButtons:
+            import( './types' ).NavigationButtonsConfig | undefined
     ): void {
         if ( ! this.buttonManager ) {
             return;
@@ -282,7 +283,7 @@ export class Spotmap {
             }
 
             if ( ! response.error && ! response.empty ) {
-                for ( const entry of response as import('./types').SpotPoint[] ) {
+                for ( const entry of response as import( './types' ).SpotPoint[] ) {
                     this.ensureFeedLayer( entry.feed_name );
                     this.markerManager.addPoint( entry );
                     this.lineManager.addPointToLine( entry );

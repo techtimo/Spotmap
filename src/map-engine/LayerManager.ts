@@ -151,7 +151,7 @@ export class LayerManager {
     }
 
     private createTileLayer(
-        config: import('./types').TileLayerConfig
+        config: import( './types' ).TileLayerConfig
     ): L.TileLayer | L.TileLayer.WMS {
         return config.wms
             ? L.tileLayer.wms( config.url, config.options as L.WMSOptions )

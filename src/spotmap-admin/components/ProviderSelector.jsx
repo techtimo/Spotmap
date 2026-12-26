@@ -387,8 +387,8 @@ export default function ProviderSelector( {
                                 background: disabled
                                     ? '#f5f5f5'
                                     : selected
-                                    ? '#f0f8ff'
-                                    : '#fff',
+                                      ? '#f0f8ff'
+                                      : '#fff',
                                 opacity: disabled ? 0.5 : 1,
                                 boxShadow: selected
                                     ? '0 0 0 1px #007cba'
