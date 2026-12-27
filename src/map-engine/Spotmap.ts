@@ -13,6 +13,11 @@ import {
     Z_INDEX_LAST_POINT,
 } from './constants';
 import { debug as debugLog, getColorDot } from './utils';
+import {
+    getMovingStats,
+    type MovingStats,
+    type TimedLatLng,
+} from './gpx-stats';
 import { FullScreen as LeafletFullScreen } from 'leaflet.fullscreen';
 
 const DOWNLOAD_SVG =
@@ -477,7 +482,13 @@ export class Spotmap {
                         ( html ??=
                             `<b>${ entry.name }</b>${ downloadLink }` +
                             buildGpxStatsHtml(
-                                track as unknown as GpxTrackStats
+                                track as unknown as GpxTrackStats,
+                                getMovingStats(
+                                    lines.map(
+                                        ( line ) =>
+                                            line.getLatLngs() as TimedLatLng[]
+                                    )
+                                )
                             ) );
                     for ( const line of lines ) {
                         line.getPopup()?.setContent( getHtml );
@@ -699,14 +710,12 @@ export class Spotmap {
 
 interface GpxTrackStats {
     get_distance: () => number;
-    get_moving_time: () => number;
     get_total_time: () => number;
     get_elevation_gain: () => number;
     get_elevation_loss: () => number;
     get_elevation_max: () => number;
     get_elevation_min: () => number;
     get_elevation_data: () => Array< [ number, number, string ] >;
-    get_moving_speed: () => number;
     get_duration_string: ( duration: number, hidems?: boolean ) => string;
     m_to_km: ( v: number ) => number;
 }
@@ -765,7 +774,10 @@ function buildElevationProfileSvg( track: GpxTrackStats ): string {
     );
 }
 
-function buildGpxStatsHtml( track: GpxTrackStats ): string {
+function buildGpxStatsHtml(
+    track: GpxTrackStats,
+    moving: MovingStats
+): string {
     const rows: Array< [ string, string ] > = [];
 
     const dist = track.get_distance();
@@ -776,25 +788,23 @@ function buildGpxStatsHtml( track: GpxTrackStats ): string {
         ] );
     }
 
-    const movingTime = track.get_moving_time();
-    if ( movingTime > 0 ) {
+    if ( moving.time > 0 ) {
         rows.push( [
             'Moving time',
-            track.get_duration_string( movingTime, true ),
+            track.get_duration_string( moving.time, true ),
         ] );
     }
 
     const totalTime = track.get_total_time();
-    if ( totalTime > 0 && totalTime !== movingTime ) {
+    if ( totalTime > 0 && totalTime !== moving.time ) {
         rows.push( [
             'Total time',
             track.get_duration_string( totalTime, true ),
         ] );
     }
 
-    const speed = track.get_moving_speed();
-    if ( speed > 0 && isFinite( speed ) ) {
-        rows.push( [ 'Avg speed', `${ speed.toFixed( 1 ) } km/h` ] );
+    if ( moving.speed > 0 ) {
+        rows.push( [ 'Avg speed', `${ moving.speed.toFixed( 1 ) } km/h` ] );
     }
 
     const gain = track.get_elevation_gain();
