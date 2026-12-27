@@ -185,6 +185,9 @@ Head over to the [support forum](https://wordpress.org/support/plugin/spotmap/) 
 
 * New: **Fullscreen photo gallery** — click a photo in a popup to view it in full size and browse all photos in the visible feeds by keyboard, buttons or swipe
 * New: **Elevation profile** in the popup of GPX tracks
+* New: the low battery warning in the popup now also works for OsmAnd (below 20 %)
+* Fix: battery status of SPOT devices is stored again, so the low battery warning works for new points
+* Fix: moving time and average speed of GPX tracks were wrong for devices that record a point only every 15 seconds or more
 * Tested with WordPress 7.2
 
 ### 1.0.1
@@ -218,7 +221,7 @@ Head over to the [support forum](https://wordpress.org/support/plugin/spotmap/) 
 
 ### 1.1.0
 
-Adds a fullscreen photo gallery and an elevation profile for GPX tracks.
+Adds a fullscreen photo gallery and an elevation profile for GPX tracks. Fixes the battery status of SPOT devices and the average speed of GPX tracks.
 
 ### 1.0.1
 

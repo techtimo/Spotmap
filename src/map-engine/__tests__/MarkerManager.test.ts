@@ -70,6 +70,20 @@ describe( 'MarkerManager.getPopupHtml', () => {
         expect( html ).not.toContain( 'Battery' );
     } );
 
+    it.each( [
+        [ '0', true ],
+        [ '19', true ],
+        [ '20', false ],
+        [ '77', false ],
+        [ '', false ],
+        [ undefined, false ],
+    ] )( 'battery status %j shows warning: %s', ( status, expected ) => {
+        const html = MarkerManager.getPopupHtml(
+            makePoint( { battery_status: status } )
+        );
+        expect( html.includes( 'Battery status is low!' ) ).toBe( expected );
+    } );
+
     it( 'renders an accessible photo trigger with an escaped thumbnail URL', () => {
         const html = MarkerManager.getPopupHtml(
             makePoint( {
