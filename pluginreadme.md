@@ -7,8 +7,8 @@ License: GPL2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 Requires at least: 6.5
 Requires PHP: 8.2
-Tested up to: 7.0
-Stable tag: 1.0.1
+Tested up to: 7.2
+Stable tag: 1.1.0
 
 Live GPS tracking for WordPress. Display positions from SPOT, Garmin inReach, OsmAnd & Teltonika on interactive Leaflet maps. Self-hosted.
 
@@ -116,6 +116,8 @@ Yes. Spotmap supports rich time filtering including relative ranges like "last 1
 
 Yes. Upload geotagged photos to your WordPress media library. Spotmap reads the GPS EXIF data and shows them on the map under the feed name `media`.
 
+Click a photo thumbnail (or a post's featured image) to open the fullscreen gallery. Use the arrows or keyboard left/right keys on desktop, or swipe left/right on mobile. The gallery cycles through all photos in visible feeds on that map, ordered by date, including photos outside the current map viewport. Close with the close button, Escape, or a click on the background.
+
 ### Can I pin WordPress posts and pages to a map?
 
 Yes. Open any post or page in the block editor and expand the **Post Location** panel in the sidebar. Enter a latitude and longitude to pin that post to the map. When a Spotmap block is configured to show the `posts` feed, all location-tagged posts appear as markers. Clicking a marker opens the article, making it easy to build location-based content archives — travel diaries, trip reports, photo essays, and more.
@@ -179,6 +181,15 @@ Head over to the [support forum](https://wordpress.org/support/plugin/spotmap/) 
 
 ## Changelog
 
+### 1.1.0
+
+* New: **Fullscreen photo gallery** — click a photo in a popup to view it in full size and browse all photos in the visible feeds by keyboard, buttons or swipe
+* New: **Elevation profile** in the popup of GPX tracks
+* New: the low battery warning in the popup now also works for OsmAnd (below 20 %)
+* Fix: battery status of SPOT devices is stored again, so the low battery warning works for new points
+* Fix: moving time and average speed of GPX tracks were wrong for devices that record a point only every 15 seconds or more
+* Tested with WordPress 7.2
+
 ### 1.0.1
 
 * Fix: settings page stayed blank when a feed had a purely numeric name such as "0" or "2024"
@@ -207,6 +218,10 @@ Head over to the [support forum](https://wordpress.org/support/plugin/spotmap/) 
 * And many more fixes ...
 
 ## Upgrade Notice
+
+### 1.1.0
+
+Adds a fullscreen photo gallery and an elevation profile for GPX tracks. Fixes the battery status of SPOT devices and the average speed of GPX tracks.
 
 ### 1.0.1
 
