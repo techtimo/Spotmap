@@ -60,6 +60,21 @@ export interface PopupView {
     hiddenPoints?: { count: number; radius: number[] } | null;
 }
 
+/** Percentage below which a battery counts as low. */
+const LOW_BATTERY_PERCENT = 20;
+
+/**
+ * SPOT reports "GOOD" or "LOW", OsmAnd a percentage.
+ *
+ * @param status Stored battery status.
+ */
+function isBatteryLow( status?: string | null ): boolean {
+    if ( ! status ) {
+        return false;
+    }
+    return status === 'LOW' || Number( status ) < LOW_BATTERY_PERCENT;
+}
+
 export function buildView( entry: SpotPoint, feedCount = 1 ): PopupView {
     if ( entry.type === 'POST' ) {
         return {
@@ -87,7 +102,7 @@ export function buildView( entry: SpotPoint, feedCount = 1 ): PopupView {
         imageUrl: entry.type === 'MEDIA' ? entry.message : undefined,
         message: entry.type === 'MEDIA' ? undefined : entry.message,
         altitude: entry.altitude > 0 ? entry.altitude : undefined,
-        showBattery: entry.battery_status === 'LOW',
+        showBattery: isBatteryLow( entry.battery_status ),
         hiddenPoints: entry.hiddenPoints
             ? {
                   count: entry.hiddenPoints.count,
