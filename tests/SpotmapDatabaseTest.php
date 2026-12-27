@@ -66,6 +66,16 @@ class SpotmapDatabaseTest extends WP_UnitTestCase
         $this->assertEqualsWithDelta(7.4474, (float) $row->longitude, 0.0001);
     }
 
+    public function test_insert_point_stores_battery_state(): void
+    {
+        self::$db->insert_point($this->make_point([ 'batteryState' => 'LOW' ]));
+
+        global $wpdb;
+        $row = $wpdb->get_row("SELECT * FROM {$wpdb->prefix}spotmap_points ORDER BY id DESC LIMIT 1");
+
+        $this->assertSame('LOW', $row->battery_status);
+    }
+
     // --- get_all_feednames ---
 
     public function test_get_all_feednames_returns_inserted_feeds(): void

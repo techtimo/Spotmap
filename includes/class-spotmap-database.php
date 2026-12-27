@@ -707,7 +707,7 @@ class Spotmap_Database
         if (array_key_exists('id', $point)) {
             $data['id'] = $point['id'];
         }
-        if (array_key_exists('battery_status', $point)) {
+        if (array_key_exists('batteryState', $point)) {
             $data['battery_status'] = $point['batteryState'];
         }
         if (array_key_exists('altitude', $point)) {
