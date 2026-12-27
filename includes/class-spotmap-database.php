@@ -640,9 +640,10 @@ class Spotmap_Database
                     $update                  = array_intersect_key($data, array_flip($mutable));
                     // Only advance the timestamp — never roll it backward. This matters
                     // for SPOT feeds where the API returns messages newest-first, so
-                    // suppressed pings would otherwise overwrite the anchor with an older time.
+                    // suppressed pings would otherwise overwrite the anchor with an older time
+                    // and an outdated battery status.
                     if (isset($update['time']) && (int) $update['time'] < (int) $prev->time) {
-                        unset($update['time']);
+                        unset($update['time'], $update['battery_status']);
                     }
                     $update['hidden_points'] = (int) ($prev->hidden_points ?? 0) + 1;
                     $wpdb->update(
@@ -707,7 +708,7 @@ class Spotmap_Database
         if (array_key_exists('id', $point)) {
             $data['id'] = $point['id'];
         }
-        if (array_key_exists('battery_status', $point)) {
+        if (array_key_exists('batteryState', $point)) {
             $data['battery_status'] = $point['batteryState'];
         }
         if (array_key_exists('altitude', $point)) {
