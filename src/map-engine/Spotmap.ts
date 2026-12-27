@@ -470,13 +470,17 @@ export class Spotmap {
                             this.options.mapcenter === 'gpx' ? 'gpx' : 'all'
                         );
                     }
-                    const statsHtml = buildGpxStatsHtml(
-                        track as unknown as GpxTrackStats
-                    );
-                    const fullHtml =
-                        `<b>${ entry.name }</b>${ downloadLink }` + statsHtml;
+                    // Built on first open: the elevation chart walks every
+                    // track point, which is too costly during map startup.
+                    let html: string | undefined;
+                    const getHtml = () =>
+                        ( html ??=
+                            `<b>${ entry.name }</b>${ downloadLink }` +
+                            buildGpxStatsHtml(
+                                track as unknown as GpxTrackStats
+                            ) );
                     for ( const line of lines ) {
-                        line.setPopupContent( fullHtml );
+                        line.getPopup()?.setContent( getHtml );
                     }
                 } )
                 .on( 'addline', ( e: L.LeafletEvent ) => {
@@ -532,11 +536,8 @@ export class Spotmap {
         feed.lastPointMarker = L.marker( [ lp.latitude, lp.longitude ], {
             icon,
             zIndexOffset: Z_INDEX_LAST_POINT,
-        } )
-            .bindPopup(
-                MarkerManager.getPopupHtml( lp, this.options.feeds.length )
-            )
-            .addTo( feed.featureGroup );
+        } ).addTo( feed.featureGroup );
+        this.markerManager.bindPointPopup( feed.lastPointMarker, lp );
     }
 
     private addLastPointMarkers(): void {
@@ -567,7 +568,9 @@ export class Spotmap {
             const { from, to } = this.options.dateRange ?? {};
             if ( from || to ) {
                 parts.push(
-                    `Date range: ${ [ from, to ].filter( Boolean ).join( ' – ' ) }`
+                    `Date range: ${ [ from, to ]
+                        .filter( Boolean )
+                        .join( ' – ' ) }`
                 );
             }
 
@@ -702,9 +705,64 @@ interface GpxTrackStats {
     get_elevation_loss: () => number;
     get_elevation_max: () => number;
     get_elevation_min: () => number;
+    get_elevation_data: () => Array< [ number, number, string ] >;
     get_moving_speed: () => number;
     get_duration_string: ( duration: number, hidems?: boolean ) => string;
     m_to_km: ( v: number ) => number;
+}
+
+function buildElevationProfileSvg( track: GpxTrackStats ): string {
+    const data = track.get_elevation_data();
+    if ( data.length < 2 ) {
+        return '';
+    }
+    const width = 240;
+    const height = 70;
+    const pad = { l: 34, r: 4, t: 4, b: 14 };
+    const maxDist = data[ data.length - 1 ][ 0 ];
+    let minE = Infinity;
+    let maxE = -Infinity;
+    for ( const [ , elevation ] of data ) {
+        minE = Math.min( minE, elevation );
+        maxE = Math.max( maxE, elevation );
+    }
+    if ( maxDist <= 0 || maxE === minE ) {
+        return '';
+    }
+    const plotW = width - pad.l - pad.r;
+    const plotH = height - pad.t - pad.b;
+    const baseY = pad.t + plotH;
+    const x = ( d: number ) => pad.l + ( d / maxDist ) * plotW;
+    const y = ( e: number ) =>
+        baseY - ( ( e - minE ) / ( maxE - minE ) ) * plotH;
+
+    const line = data
+        .map(
+            ( p ) =>
+                `${ x( p[ 0 ] ).toFixed( 1 ) },${ y( p[ 1 ] ).toFixed( 1 ) }`
+        )
+        .join( ' ' );
+    const area = `${ pad.l },${ baseY } ${ line } ${
+        width - pad.r
+    },${ baseY }`;
+    const label = ( tx: number, ty: number, anchor: string, text: string ) =>
+        `<text x="${ tx }" y="${ ty }" text-anchor="${ anchor }" font-size="9" fill="#666">${ text }</text>`;
+
+    return (
+        `<svg width="${ width }" height="${ height }" viewBox="0 0 ${ width } ${ height }" style="display:block;margin-top:6px" role="img" aria-label="Elevation profile">` +
+        `<polygon points="${ area }" fill="rgba(100,100,100,0.2)"/>` +
+        `<polyline points="${ line }" fill="none" stroke="#555" stroke-width="1.5"/>` +
+        label( pad.l - 3, pad.t + 8, 'end', `${ Math.round( maxE ) } m` ) +
+        label( pad.l - 3, baseY, 'end', `${ Math.round( minE ) } m` ) +
+        label( pad.l, height - 3, 'start', '0' ) +
+        label(
+            width - pad.r,
+            height - 3,
+            'end',
+            `${ maxDist.toFixed( 1 ) } km`
+        ) +
+        `</svg>`
+    );
 }
 
 function buildGpxStatsHtml( track: GpxTrackStats ): string {
@@ -761,8 +819,10 @@ function buildGpxStatsHtml( track: GpxTrackStats ): string {
         ] );
     }
 
+    const chart = buildElevationProfileSvg( track );
+
     if ( rows.length === 0 ) {
-        return '';
+        return chart;
     }
 
     const tableRows = rows
@@ -772,5 +832,5 @@ function buildGpxStatsHtml( track: GpxTrackStats ): string {
                 `<td style="padding:1px 0;white-space:nowrap">${ value }</td></tr>`
         )
         .join( '' );
-    return `<table style="margin-top:6px;font-size:0.85em;border-collapse:collapse">${ tableRows }</table>`;
+    return `<table style="margin-top:6px;font-size:0.85em;border-collapse:collapse">${ tableRows }</table>${ chart }`;
 }

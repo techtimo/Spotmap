@@ -17,6 +17,39 @@ class Spotmap_Public{
 		$this->admin = $admin ?? new Spotmap_Admin();
     }
 
+	/**
+	 * Parse GPX track parameters from shortcode attributes.
+	 *
+	 * Builds an array of GPX track objects from gpx-url, gpx-name, and gpx-color
+	 * shortcode parameters. Handles missing names and colors by filling in defaults.
+	 *
+	 * @param array $gpx_urls   Array of GPX file URLs.
+	 * @param array $gpx_names  Array of track names (may be empty or shorter than URLs).
+	 * @param array $gpx_colors Array of track colors (may be shorter than URLs).
+	 *
+	 * @return array Array of GPX track objects with keys: 'name', 'url', 'color'.
+	 */
+	public function parse_gpx_tracks( $gpx_urls, $gpx_names, $gpx_colors ) {
+		if ( empty( $gpx_urls ) ) {
+			return [];
+		}
+
+        // With fewer names than tracks, every track gets the first name.
+        $has_all_names = count( $gpx_names ) >= count( $gpx_urls );
+        $num_colors    = count( $gpx_colors );
+
+        $gpx = [];
+        foreach ( array_values( $gpx_urls ) as $i => $url ) {
+            $gpx[] = [
+                'name'  => $has_all_names ? $gpx_names[ $i ] : ( $gpx_names[0] ?? 'GPX' ),
+                'url'   => $url,
+                'color' => $gpx_colors[ $i % $num_colors ],
+            ];
+        }
+
+        return $gpx;
+	}
+
 	private function should_enqueue(): bool {
 		if ( $this->enqueue_cache !== null ) {
 			return $this->enqueue_cache;
@@ -227,76 +260,84 @@ class Spotmap_Public{
 		return '<div id="'.$options['mapId'].'" class='. (!empty($a['align']) ? 'align'.$a['align'] : '' ). ' style="z-index: 0;"></div>
 	<script type=text/javascript>var spotmap; jQuery(function(){spotmap = new Spotmap('.$options_json.');spotmap.initMap()})</script>';
 	}
-	public function show_spotmap($atts,$content = null){
-		if(empty($atts)){
-			$atts = [];
-		}
-		// error_log("Shortcode init vals: ".wp_json_encode($atts));
+    /**
+     * Resolve shortcode defaults, bare flags and comma-separated lists.
+     *
+     * Settings and available feed names are supplied by the caller so this
+     * method does not read WordPress options or query the database.
+     *
+     * @param array|string $atts Shortcode attributes; WordPress uses '' when omitted.
+     * @param array $defaults Plugin settings.
+     * @param array $feed_names Available feed names.
+     * @return array Supported attributes, with comma-separated lists as arrays.
+     */
+    public function normalize_spotmap_attributes($atts, array $defaults, array $feed_names): array
+    {
+        if (empty($atts)) {
+            $atts = [];
+        }
+
         // `color` was renamed to `colors` in 1.0.0; keep old shortcodes working.
         if (isset($atts['color']) && ! isset($atts['colors'])) {
             $atts['colors'] = $atts['color'];
         }
-		// $atts['feeds'] = $atts['devices'];
-		$defaults = Spotmap_Options::get_settings();
-		$a = array_merge(
-			shortcode_atts( [
-				'height' => $defaults['height'],
-				'mapcenter' => $defaults['mapcenter'],
-				'feeds' => $this->db->get_all_feednames(),
-				'width' => $defaults['width'],
-				'colors' => $defaults['color'],
-				'splitlines' => $defaults['splitlines'],
-				'auto-reload' => FALSE,
-				'last-point' => FALSE,
-				'date-range-from' => NULL,
-				'date' => NULL,
-				'date-range-to' => NULL,
-				'gpx-name' => [],
-				'gpx-url' => [],
-				'gpx-color' => ['blue', 'gold', 'red', 'green', 'orange', 'yellow', 'violet'],
-				'maps' => $defaults['maps'],
-				'map-overlays' => $defaults['map-overlays'],
-				'filter-points' => $defaults['filter-points'],
-				'debug'=> FALSE,
-				'locate-button' => FALSE,
-				'fullscreen-button' => TRUE,
-				'navigation-buttons' => TRUE,
-				'scroll-wheel-zoom' => TRUE,
-				'enable-panning' => TRUE,
-			], $atts ),
-			$atts);
-		if (array_key_exists('feeds',$atts)){
-			$a['feeds'] = $atts['feeds'];
-		}
-		// get the keys that don't require a value 
-		foreach (['auto-reload','debug','last-point',] as $value) {
-			if(in_array($value,$atts)){
-				if (array_key_exists($value,$atts) && !empty($atts[$value])){
-					// if a real value was provided in the shortcode
-					$a[$value] = $atts[$value];
-				} else {
-					$a[$value]=TRUE;
-				}
-			}
-		}
-		
+
+        // Update $atts to apply defaults to supported named attributes
+		// unknown attributes and bare flags are discarded.
+        $a = shortcode_atts(
+            [
+                'height' => $defaults['height'],
+                'mapcenter' => $defaults['mapcenter'],
+                'feeds' => $feed_names,
+                'width' => $defaults['width'],
+                'colors' => $defaults['color'],
+                'splitlines' => $defaults['splitlines'],
+                'auto-reload' => false,
+                'last-point' => false,
+                'date-range-from' => null,
+                'date' => null,
+                'date-range-to' => null,
+                'gpx-name' => [],
+                'gpx-url' => [],
+                'gpx-color' => ['blue', 'gold', 'red', 'green', 'orange', 'yellow', 'violet'],
+                'maps' => $defaults['maps'],
+                'map-overlays' => $defaults['map-overlays'],
+                'filter-points' => $defaults['filter-points'],
+                'debug' => false,
+                'locate-button' => false,
+                'fullscreen-button' => true,
+                'navigation-buttons' => true,
+                'scroll-wheel-zoom' => true,
+                'enable-panning' => true,
+            ],
+            $atts
+        );
+
+		// Bare flags such as [spotmap debug] appear in $atts as [0 => 'debug'].
+		// shortcode_atts() discards them, so apply them explicitly to $a.
+        foreach (['auto-reload', 'debug', 'last-point'] as $value) {
+            if (in_array($value, $atts)) {
+                $a[$value] = ($atts[$value] ?? null) ?: true;
+            }
+        }
+
         // Split comma-separated lists and remove empty entries.
         // Arrays and null (attribute not set) are left unchanged.
         foreach (['feeds', 'splitlines', 'colors', 'gpx-name', 'gpx-url', 'gpx-color', 'maps', 'map-overlays'] as $value) {
-            if ($a[$value] !== null && ! is_array($a[$value])) {
+            if ($a[$value] !== null && !is_array($a[$value])) {
                 $a[$value] = Spotmap_Options::parse_list($a[$value]);
             }
         }
-		// error_log(wp_json_encode($a));
-		foreach ($atts as $key => &$values) {
-			if(is_array($values)){
-				foreach($values as &$entry){
-					$entry =_sanitize_text_fields($entry);
-				}
-			} else {
-				$values = _sanitize_text_fields($values);
-			}
-		}
+
+        return $a;
+    }
+
+	public function show_spotmap($atts,$content = null){
+        $a = $this->normalize_spotmap_attributes(
+            $atts,
+            Spotmap_Options::get_settings(),
+            $this->db->get_all_feednames()
+        );
 	
 		// valid inputs for feeds?
         $styles = Spotmap_Options::build_feed_styles($a['feeds'] ?? [], $a['colors'] ?? [], $a['splitlines'] ?? []);
@@ -311,32 +352,11 @@ class Spotmap_Public{
 		}
 
 		// valid inputs for gpx tracks?
-		$gpx = [];
-		if(!empty($a['gpx-url'])){
-			$number_of_tracks = count($a['gpx-url']);
-			$count_present_numbers = count($a['gpx-color']);
-			if($count_present_numbers < $number_of_tracks){
-				$fillup_array = [];
-				for ($i = $count_present_numbers; $i < $number_of_tracks; $i++) { 
-					$value = $a['gpx-color'][$i % $count_present_numbers];
-					$a['gpx-color'] = array_merge($a['gpx-color'],[$value]);
-				}
-			}
-			if(empty($a['gpx-name'])){
-				$a['gpx-name'][0] = "GPX";
-			}
-			if(count($a['gpx-name']) < $number_of_tracks){
-				$a['gpx-name'] = array_fill(0,$number_of_tracks, $a['gpx-name'][0]);
-			}
-			foreach ($a['gpx-url'] as $key => $url) {
-				$name = $a['gpx-name'][$key];
-				$gpx[] = [
-					'name' => $name,
-					'url' => $url,
-					"color" => $a['gpx-color'][$key]
-				];
-			}
-		}
+		$gpx = $this->parse_gpx_tracks(
+			$a['gpx-url'],
+			$a['gpx-name'],
+			$a['gpx-color']
+		);
 		// If a single date is given, expand it to a full-day dateRange so the engine
 		// receives only dateRange (matching the block renderer).
 		if ( ! empty( $a['date'] ) && empty( $a['date-range-from'] ) && empty( $a['date-range-to'] ) ) {
@@ -435,7 +455,10 @@ class Spotmap_Public{
 			foreach ( $media_ids as $id ) {
 				$url = wp_get_attachment_image_url( $id, 'medium' );
 				if ( $url ) {
-					$media_urls[ $id ] = $url;
+                    $media_urls[ $id ] = [
+                        'thumbnail' => $url,
+                        'full'      => wp_get_attachment_image_url( $id, 'full' ),
+                    ];
 				}
 			}
 		}
@@ -463,7 +486,8 @@ class Spotmap_Public{
 				}
 
 				if ( ! empty( $point->model ) && isset( $media_urls[ (int) $point->model ] ) ) {
-					$point->message = $media_urls[ (int) $point->model ];
+                    $point->message = $media_urls[ (int) $point->model ]['thumbnail'];
+                    $point->image_full_url = $media_urls[ (int) $point->model ]['full'];
 				}
 				if ( ! $first ) {
 					echo ',';
@@ -551,8 +575,10 @@ class Spotmap_Public{
 
 			$unixtime  = (int) get_post_time( 'U', false, $post );
 			$image_url = null;
+            $image_full_url = null;
 			if ( has_post_thumbnail( $post->ID ) ) {
 				$image_url = get_the_post_thumbnail_url( $post->ID, 'medium' );
+                $image_full_url = get_the_post_thumbnail_url( $post->ID, 'full' );
 			}
 
 			$excerpt = has_excerpt( $post )
@@ -572,6 +598,7 @@ class Spotmap_Public{
 				'message'   => get_the_title( $post ),
 				'url'       => get_permalink( $post ),
 				'image_url' => $image_url,
+                'image_full_url' => $image_full_url,
 				'excerpt'   => $excerpt,
 			];
 		}

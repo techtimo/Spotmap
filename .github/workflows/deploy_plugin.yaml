@@ -121,12 +121,7 @@ jobs:
 
       - name: Package plugin zip
         if: steps.tag_check.outputs.exists == 'false'
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          mv pluginreadme.md readme.txt
-          npx wp-scripts plugin-zip
-          mv spotmap.zip spotmap-${VERSION}.zip
+        run: node scripts/create-plugin-zip.js
         # Build and composer install are done in prior steps; skip them here
 
       - name: Extract zip for SVN

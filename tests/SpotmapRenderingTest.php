@@ -89,6 +89,21 @@ class SpotmapRenderingTest extends WP_UnitTestCase
         $this->assertSame($sc['maps'], $block['maps']);
     }
 
+    public function test_shortcode_renders_normalized_attributes(): void
+    {
+        $options = $this->extract_options(do_shortcode(
+            '[spotmap feeds="f1,f2" colors="red,green" splitlines="6,24" auto-reload debug last-point]'
+        ));
+
+        $this->assertSame(['f1', 'f2'], $options['feeds']);
+        $this->assertTrue($options['autoReload']);
+        $this->assertTrue($options['debug']);
+        $this->assertSame([
+            'f1' => ['color' => 'red', 'splitLines' => '6', 'lastPoint' => true],
+            'f2' => ['color' => 'green', 'splitLines' => '24', 'lastPoint' => true],
+        ], $options['styles']);
+    }
+
     public function test_shortcode_cycles_colors_and_splitlines(): void
     {
         $options = $this->extract_options(do_shortcode(

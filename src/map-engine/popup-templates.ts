@@ -6,7 +6,7 @@ import type { SpotPoint } from './types';
  * The view object (built by buildView) is responsible for shaping data correctly.
  */
 export const POPUP_TEMPLATE = `\
-{{#imageUrl}}<img src="{{{imageUrl}}}" class="spotmap-popup-image" loading="lazy" alt="" /><br>
+{{#imageUrl}}<button type="button" class="spotmap-popup-image-button" aria-label="View image fullscreen"><img src="{{imageUrl}}" class="spotmap-popup-image" loading="lazy" alt="" /></button><br>
 {{/imageUrl}}\
 {{#linkedTitle}}<b><a href="{{{url}}}" target="_blank" rel="noopener noreferrer">{{linkedTitle}}</a></b><br>
 {{/linkedTitle}}\

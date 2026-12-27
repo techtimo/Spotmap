@@ -13,7 +13,7 @@ require_once plugin_dir_path( __FILE__ ) . '../includes/class-spotmap-database.p
 
 $map_id = 'spotmap-container-' . wp_rand();
 
-$default_maps = array_values( array_filter( array_map( 'trim', explode( ',', Spotmap_Options::get_setting( 'maps', 'openstreetmap' ) ) ) ) );
+$default_maps = Spotmap_Options::parse_list( Spotmap_Options::get_setting( 'maps', 'openstreetmap' ) );
 $maps         = ! empty( $attributes['maps'] ) ? $attributes['maps'] : $default_maps;
 
 // Detect feed format: new format has feed objects with a 'name' key; old format is an array of strings.

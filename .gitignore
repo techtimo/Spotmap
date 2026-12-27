@@ -24,3 +24,6 @@ test-results/
 
 #`npm run plugin-zip` shouldn't be commited
 spotmap*.zip
+
+# Mac iOS specifics
+.DS_Store

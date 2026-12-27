@@ -63,7 +63,7 @@ The plugin is automatically mounted and activated in the local environment via `
 | `npm run lint:css` | Lint CSS/SCSS files |
 | `npm run format` | Auto-format files with Prettier |
 | `npm run api-hook` | Manually trigger the Spot API crawler cron job |
-| `npm run plugin-zip` | Package the plugin into a distributable `.zip` |
+| `npm run plugin-zip` | Build and package the plugin as `spotmap-<version>.zip` |
 
 ### Testing
 

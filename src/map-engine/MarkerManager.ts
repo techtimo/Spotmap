@@ -2,6 +2,7 @@ import Mustache from 'mustache';
 import type { SpotPoint, SpotmapLayers } from './types';
 import { debug as debugLog } from './utils';
 import { POPUP_TEMPLATE, buildView } from './popup-templates';
+import { ImageViewer } from './ImageViewer';
 import {
     CIRCLE_DOT_ICON_SIZE,
     CIRCLE_DOT_ICON_ANCHOR,
@@ -14,6 +15,11 @@ import {
     SINGLE_POINT_ZOOM,
 } from './constants';
 import type { LayerManager } from './LayerManager';
+
+/** Only these points render the photo button in their popup. */
+function hasImage( point: SpotPoint ): boolean {
+    return point.type === 'MEDIA' || !! point.image_url;
+}
 
 /**
  * Manages marker creation, icon styling, and popup content.
@@ -31,6 +37,7 @@ export class MarkerManager {
     private readonly abortController = new AbortController();
     private readonly dbg: ( ...args: unknown[] ) => void;
     private readonly feedCount: number;
+    private readonly imageViewer: ImageViewer;
 
     constructor(
         map: L.Map,
@@ -46,6 +53,13 @@ export class MarkerManager {
         this.layerManager = layerManager;
         this.dbg = ( ...args ) => debugLog( debugEnabled, ...args );
         this.feedCount = feedCount;
+        this.imageViewer = new ImageViewer( () =>
+            Object.values( this.layers.feeds )
+                .filter( ( feed ) => this.map.hasLayer( feed.featureGroup ) )
+                .flatMap( ( feed ) => feed.points )
+                .filter( hasImage )
+                .sort( ( a, b ) => a.unixtime - b.unixtime )
+        );
 
         const { signal } = this.abortController;
         document.addEventListener(
@@ -93,7 +107,6 @@ export class MarkerManager {
         }
 
         const iconShape = this.getIconShape( point );
-        const popupHtml = MarkerManager.getPopupHtml( point, this.feedCount );
         const popupOptions: L.PopupOptions = {
             autoPan: false,
             maxWidth: 280,
@@ -109,22 +122,19 @@ export class MarkerManager {
                 color,
                 fillColor: 'white',
                 fillOpacity: 1,
-            } ).bindPopup( popupHtml, popupOptions );
+            } );
         } else {
             const markerOptions = this.getMarkerOptions( point );
-            marker = L.marker( coordinates, markerOptions ).bindPopup(
-                popupHtml,
-                popupOptions
-            );
+            marker = L.marker( coordinates, markerOptions );
         }
 
+        this.bindPointPopup( marker, point, popupOptions );
         marker.on( 'popupopen', ( e ) => {
             const popup = e.popup;
             const container = popup.getElement();
             if ( ! container ) {
                 return;
             }
-
             // Build prev/next nav targets for POST and MEDIA popups.
             // Injection happens inside finalizePopup() so it survives popup.update().
             let prev: L.Marker | L.CircleMarker | null = null;
@@ -374,11 +384,40 @@ export class MarkerManager {
         return this.markerById.get( id );
     }
 
+    /** Bind the popup for a point, including its fullscreen photo button. */
+    bindPointPopup(
+        marker: L.Marker | L.CircleMarker,
+        point: SpotPoint,
+        options?: L.PopupOptions
+    ): void {
+        marker.bindPopup(
+            MarkerManager.getPopupHtml( point, this.feedCount ),
+            options
+        );
+        if ( ! hasImage( point ) ) {
+            return;
+        }
+        marker.on( 'popupopen', ( event ) => {
+            const button = event.popup
+                .getElement()
+                ?.querySelector< HTMLButtonElement >(
+                    '.spotmap-popup-image-button'
+                );
+            if ( button ) {
+                button.onclick = ( click ) => {
+                    click.stopPropagation();
+                    this.imageViewer.open( point );
+                };
+            }
+        } );
+    }
+
     /**
      * Remove all document event listeners registered by this instance.
      */
     destroy(): void {
         this.abortController.abort();
+        this.imageViewer.destroy();
         this.markerById.clear();
     }
 

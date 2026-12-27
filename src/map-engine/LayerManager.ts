@@ -240,9 +240,9 @@ export class LayerManager {
         if ( style.splitLinesEnabled === false ) {
             return false;
         }
-        // Treat 0 as disabled (falsy), matching the old behaviour where
-        // `if (!splitLines) return false` would short-circuit on 0.
-        return style.splitLines || false;
+        // Convert to number and treat 0 as disabled.
+        const splitLines = Number( style.splitLines );
+        return splitLines > 0 ? splitLines : false;
     }
 
     /**

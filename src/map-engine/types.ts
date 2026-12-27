@@ -123,6 +123,8 @@ export interface SpotPoint {
     url?: string;
     /** Featured image URL — set for POST-type points that have a thumbnail. */
     image_url?: string;
+    /** Full-size image URL for the gallery (POST and MEDIA points). */
+    image_full_url?: string;
     /** Post excerpt — set for POST-type points that have a manual excerpt. */
     excerpt?: string;
 }

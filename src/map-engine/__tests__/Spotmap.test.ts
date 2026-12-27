@@ -116,6 +116,7 @@ function buildLeafletMock() {
                     get_elevation_loss: vi.fn().mockReturnValue( 0 ),
                     get_elevation_max: vi.fn().mockReturnValue( 0 ),
                     get_elevation_min: vi.fn().mockReturnValue( 0 ),
+                    get_elevation_data: vi.fn().mockReturnValue( [] ),
                     get_moving_speed: vi.fn().mockReturnValue( 0 ),
                     get_duration_string: vi.fn().mockReturnValue( '' ),
                     m_to_km: vi.fn().mockReturnValue( 0 ),
